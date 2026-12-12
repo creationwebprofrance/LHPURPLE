@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LH-PURPLE · Académie</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0E0E10}a:hover{color:#5B3FA8}
+</style>
+</helmet>
+<div style="font-family: Archivo, system-ui, sans-serif; color: #0E0E10; background: #FFFFFF">
+
+<nav aria-label="Navigation principale" style="border-bottom: 1px solid #0E0E10">
+<div style="max-width: 1360px; margin: 0 auto; padding: 0 40px; min-height: 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px">
+<a href="Main.dc.html" style="font-weight: 800; font-stretch: 125%; font-size: 20px; letter-spacing: -0.02em; text-decoration: none">LH—PURPLE</a>
+<div style="display: flex; flex-wrap: wrap; gap: 28px; flex: 1 1 auto; font-size: 15px">
+<a href="Main.dc.html" style="text-decoration: none">Prestations</a>
+<a href="#" aria-current="page" style="font-weight: 700; text-decoration: underline; text-underline-offset: 6px">Académie</a>
+<a href="#" style="text-decoration: none">Boutique</a>
+<a href="#" style="text-decoration: none">FAQ</a>
+</div>
+<a href="#" style="font-size: 15px; text-decoration: none">Espace élève</a>
+</div>
+</nav>
+
+<header style="background: #B79CF2">
+<div style="max-width: 1360px; margin: 0 auto; padding: 72px 40px 56px; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-end">
+<h1 style="flex: 2 1 560px; margin: 0; font-stretch: 125%; font-weight: 700; font-size: 112px; line-height: 0.9; letter-spacing: -0.05em">Académie<br>2027</h1>
+<p style="flex: 1 1 320px; margin: 0; font-size: 19px; line-height: 1.5">Extensions de cils, browlift et teinture, transmis par Laurence après 10 ans de pratique. Guadeloupe, Martinique, Guyane, La Réunion et Sénégal.</p>
+</div>
+</header>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 64px 40px 112px; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start">
+
+<main style="flex: 999 1 600px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 2px solid #0E0E10; padding-bottom: 12px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; font-stretch: 112%">Sessions à venir</h2>
+<div role="group" aria-label="Filtrer par lieu" style="display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px">
+<button type="button" aria-pressed="true" style="min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid #0E0E10; background: none; font: 700 15px Archivo, sans-serif; color: #0E0E10">Toutes</button>
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0; border: 0; background: none; font: 400 15px Archivo, sans-serif; color: #0E0E10">Antilles</button>
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0; border: 0; background: none; font: 400 15px Archivo, sans-serif; color: #0E0E10">Guyane</button>
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0; border: 0; background: none; font: 400 15px Archivo, sans-serif; color: #0E0E10">Réunion</button>
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0; border: 0; background: none; font: 400 15px Archivo, sans-serif; color: #0E0E10">Sénégal</button>
+</div>
+</div>
+
+<sc-for list="{{sessions}}" as="s" hint-placeholder-count="4">
+<article style="display: flex; flex-wrap: wrap; gap: 24px; padding: 28px 0; border-bottom: 1px solid #0E0E10">
+<div style="width: 120px; flex-shrink: 0"><div style="font-stretch: 125%; font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: -0.04em">[JJ]</div><div style="font-size: 14px; margin-top: 4px">[mois] 2027</div></div>
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 13px; color: #55505A">{{s.place}} · {{s.level}}</div>
+<h3 style="margin: 0; font-stretch: 112%; font-weight: 700; font-size: 26px; letter-spacing: -0.02em">{{s.name}}</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D3842; max-width: 520px">{{s.desc}}</p>
+</div>
+<div style="flex: 0 1 220px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+<div style="font-size: 22px; font-weight: 700">[PRIX] €</div>
+<div style="font-size: 13px; color: #55505A">Kit en option · [PRIX] €</div>
+<div style="{{s.seatsStyle}}">{{s.seats}}</div>
+<a href="#" style="{{s.ctaStyle}}">{{s.cta}}</a>
+</div>
+</article>
+</sc-for>
+
+<section style="margin-top: 48px; background: #0E0E10; color: #FFFFFF; padding: 36px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end">
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<span style="align-self: flex-start; background: #B79CF2; color: #0E0E10; font-size: 12px; font-weight: 600; padding: 5px 10px">Bientôt</span>
+<h2 style="margin: 0; font-stretch: 118%; font-weight: 700; font-size: 32px; line-height: 1; letter-spacing: -0.03em">Le parcours en ligne</h2>
+<p style="margin: 0; color: #C9C4CF; font-size: 15px; line-height: 1.55">Modules vidéo, fiches, quiz et exercices corrigés par la formatrice.</p>
+</div>
+<form style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 8px"><label for="alert" style="font-size: 14px">Être prévenue de l'ouverture</label><div style="display: flex"><input id="alert" type="email" placeholder="votre@email.com" style="flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid #FFFFFF; border-right: 0; background: transparent; color: #FFFFFF; font: 15px Archivo, sans-serif"><button type="button" style="background: #FFFFFF; color: #0E0E10; border: 0; padding: 0 20px; font: 600 15px Archivo, sans-serif">OK</button></div></form>
+</section>
+</main>
+
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 40px">
+<section>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; font-stretch: 112%; border-bottom: 2px solid #0E0E10; padding-bottom: 12px">Comment ça se passe</h2>
+<ol style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="6">
+<li style="display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid #D9D5DE"><span style="width: 24px; flex-shrink: 0; font-size: 13px; color: #55505A; padding-top: 2px">{{st.n}}</span><div><div style="font-weight: 600; font-size: 16px">{{st.t}}</div><div style="font-size: 14px; color: #55505A; line-height: 1.5; margin-top: 2px">{{st.d}}</div></div></li>
+</sc-for>
+</ol>
+</section>
+<section style="border: 1px solid #0E0E10; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Financement</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D3842">Personnel, par votre entreprise ou via Mon Compte Formation si la session est éligible. L'échéancier est affiché avant l'inscription.</p>
+<a href="#" style="font-weight: 600; font-size: 15px">Poser une question →</a>
+</section>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const open = 'font-size:13px;font-weight:600;color:#1F6A35';
+    const wait = 'font-size:13px;font-weight:600;background:#F2D38A;color:#3D2A00;padding:3px 8px';
+    const cta = 'margin-top:4px;min-height:48px;padding:0 20px;display:flex;align-items:center;font-weight:600;font-size:15px;text-decoration:none;';
+    return {
+      sessions: [
+        { place: 'Jarry, Guadeloupe', level: 'Débutante', name: 'Extensions de cils', desc: 'Théorie, hygiène, préparation, pose et dépose. Pratique sur modèle et suivi après la session.', seats: '[N] places restantes', seatsStyle: open, cta: 'S\'inscrire →', ctaStyle: cta + 'background:#0E0E10;color:#fff' },
+        { place: 'Martinique', level: 'Tous niveaux', name: 'Browlift & teinture', desc: 'Fixation, restructuration et teinture des sourcils. Pratique sur modèle, émargement matin et après-midi.', seats: 'Complet · liste d\'attente', seatsStyle: wait, cta: 'Liste d\'attente', ctaStyle: cta + 'border:1px solid #0E0E10;color:#0E0E10' },
+        { place: 'Guyane', level: 'Débutante', name: 'Extensions de cils & browlift', desc: 'Les deux techniques en une session, avec kit en option.', seats: '[N] places restantes', seatsStyle: open, cta: 'S\'inscrire →', ctaStyle: cta + 'background:#0E0E10;color:#fff' },
+        { place: 'La Réunion · Sénégal', level: 'Débutante', name: 'Extensions de cils', desc: 'Dates communiquées sur demande. Horaires indiqués à l\'heure locale du lieu.', seats: 'Inscriptions bientôt', seatsStyle: 'font-size:13px;font-weight:600;color:#55505A', cta: 'Être prévenue', ctaStyle: cta + 'border:1px solid #0E0E10;color:#0E0E10' }
+      ],
+      steps: [
+        { n: '01', t: 'Demande', d: 'Niveau, expérience, objectif, kit souhaité.' },
+        { n: '02', t: 'Dossier', d: 'Pièces à déposer, documents à signer en ligne.' },
+        { n: '03', t: 'Validation', d: 'Vérification du dossier et du financement.' },
+        { n: '04', t: 'Convocation', d: 'Adresse, horaires et matériel à prévoir.' },
+        { n: '05', t: 'Formation', d: 'Émargement, supports et pratique sur modèle.' },
+        { n: '06', t: 'Attestation', d: 'Évaluation et certificat à télécharger.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

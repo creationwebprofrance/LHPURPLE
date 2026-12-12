@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LH-PURPLE · Calendrier équipe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0E0E10}a:hover{color:#5B3FA8}
+</style>
+</helmet>
+<div style="font-family: Archivo, system-ui, sans-serif; color: #0E0E10; background: #FFFFFF; min-height: 860px; display: flex; flex-wrap: wrap">
+
+<nav aria-label="Administration" style="flex: 1 1 200px; max-width: 220px; background: #0E0E10; color: #E6E3E9; padding: 24px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+<div style="font-weight: 800; font-stretch: 125%; font-size: 18px; letter-spacing: -0.02em; color: #FFFFFF; padding: 4px 10px 24px">LH—PURPLE</div>
+<sc-for list="{{menu}}" as="m" hint-placeholder-count="8">
+<a href="#" aria-current="{{m.current}}" style="{{m.style}}">{{m.label}}</a>
+</sc-for>
+<div style="margin-top: auto; padding: 12px 10px; border-top: 1px solid #2A2630; font-size: 13px"><div style="color: #FFFFFF; font-weight: 600">Laurence · Gérante</div><div style="color: #A9A3B0; margin-top: 2px">Double authentification active</div></div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<button type="button" aria-label="Jour précédent" style="width: 44px; height: 44px; border: 1px solid #0E0E10; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E0E10" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<button type="button" aria-label="Jour suivant" style="width: 44px; height: 44px; border: 1px solid #0E0E10; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E0E10" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+<button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #0E0E10; background: #FFFFFF; font: 600 14px Archivo, sans-serif; color: #0E0E10">Aujourd'hui</button>
+<h1 style="margin: 0 8px; font-stretch: 118%; font-size: 24px; font-weight: 700; letter-spacing: -0.02em">Mardi [JJ MOIS ANNÉE]</h1>
+<div role="group" aria-label="Vue" style="margin-left: auto; display: flex; border: 1px solid #0E0E10">
+<button type="button" aria-pressed="true" style="min-height: 38px; padding: 0 16px; border: 0; background: #0E0E10; font: 600 14px Archivo, sans-serif; color: #FFFFFF">Jour</button>
+<button type="button" aria-pressed="false" style="min-height: 38px; padding: 0 16px; border: 0; background: transparent; font: 500 14px Archivo, sans-serif; color: #55505A">Semaine</button>
+<button type="button" aria-pressed="false" style="min-height: 38px; padding: 0 16px; border: 0; background: transparent; font: 500 14px Archivo, sans-serif; color: #55505A">Mois</button>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 18px; border: 0; background: #0E0E10; color: #FFFFFF; font: 600 14px Archivo, sans-serif">+ Rendez-vous</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 13px; color: #3D3842">
+<span style="font-weight: 600">Paiement :</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #B42318"></span>Rouge · aucun paiement</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #E07B12"></span>Orange · acompte reçu, solde dû</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #1F7A3D"></span>Vert · payé en totalité</span>
+<span style="margin-left: auto; color: #55505A">Filtres : Laurence, Chadia · Jarry</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<div style="flex: 999 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #0E0E10; overflow-x: auto">
+<div style="display: flex; min-width: 600px">
+<div style="width: 56px; flex-shrink: 0; padding-top: 48px">
+<sc-for list="{{hours}}" as="h" hint-placeholder-count="10">
+<div style="height: 60px; font-size: 11px; color: #55505A; text-align: right; padding-right: 8px; box-sizing: border-box; transform: translateY(-7px)">{{h}}</div>
+</sc-for>
+</div>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="3">
+<div style="flex: 1; min-width: 170px; border-left: 1px solid #D9D5DE">
+<div style="height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid #D9D5DE; font-weight: 600; font-size: 14px"><span style="width: 26px; height: 26px; border-radius: 50%; background: #B79CF2; color: #0E0E10; font-size: 11px; display: flex; align-items: center; justify-content: center">{{c.ini}}</span>{{c.name}}</div>
+<div style="position: relative; height: 540px; background-image: repeating-linear-gradient(#FFFFFF 0 59px, #EEECF0 59px 60px)">
+<sc-for list="{{c.items}}" as="a" hint-placeholder-count="3">
+<sc-if value="{{a.block}}" hint-placeholder-val="{{ false }}">
+<div style="{{a.style}}"><span style="font-weight: 600">{{a.title}}</span><span>{{a.sub}}</span></div>
+</sc-if>
+<sc-if value="{{a.appt}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{a.pick}}" aria-pressed="{{a.on}}" style="{{a.style}}">
+<span style="display: flex; justify-content: space-between; gap: 6px; width: 100%"><span style="font-weight: 600">{{a.time}}</span><span style="{{a.badgeStyle}}">{{a.payLabel}}</span></span>
+<span style="font-weight: 600; font-size: 13px">{{a.client}}</span>
+<span style="color: #55505A">{{a.service}}</span>
+<sc-if value="{{a.isNew}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; background: #B79CF2; color: #0E0E10; font-weight: 600; padding: 2px 6px; ">Nouvelle cliente</span></sc-if>
+</button>
+</sc-if>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<aside aria-label="Détail du rendez-vous" style="flex: 1 1 260px; min-width: 0; background: #FFFFFF; border: 1px solid #0E0E10; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #55505A">Détail du rendez-vous</div>
+<div><div style="font-stretch: 118%; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">{{sel.client}}</div><div style="font-size: 14px; color: #55505A; margin-top: 4px">{{sel.service}}</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="{{sel.badgeStyle}}">{{sel.payLabel}}</span><span style="background: #ECEAEE; color: #3D3842; font-size: 12px; font-weight: 600; padding: 4px 10px; ">Confirmé</span></div>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 14px">
+<div><dt style="color: #55505A; font-size: 12px">Horaire</dt><dd style="margin: 2px 0 0">{{sel.time}}</dd></div>
+<div><dt style="color: #55505A; font-size: 12px">Professionnelle</dt><dd style="margin: 2px 0 0">{{sel.pro}}</dd></div>
+<div><dt style="color: #55505A; font-size: 12px">Total TTC</dt><dd style="margin: 2px 0 0">{{sel.price}}</dd></div>
+<div><dt style="color: #55505A; font-size: 12px">Reste à payer</dt><dd style="margin: 2px 0 0; font-weight: 600">{{sel.due}}</dd></div>
+</dl>
+<div style="font-size: 13px; color: #3D3842; border-left: 3px solid #B79CF2; padding: 6px 12px">Consentement : {{sel.consent}}</div>
+<button type="button" style="min-height: 44px; border: 0; background: #0E0E10; color: #FFFFFF; font: 600 14px Archivo, sans-serif">Encaisser le solde</button>
+<div style="display: flex; gap: 8px"><button type="button" style="flex: 1; min-height: 44px; border: 1px solid #0E0E10; background: #FFFFFF; font: 500 14px Archivo, sans-serif; color: #0E0E10">Déplacer</button><button type="button" style="flex: 1; min-height: 44px; border: 1px solid #0E0E10; background: #FFFFFF; font: 500 14px Archivo, sans-serif; color: #0E0E10">Marquer réalisé</button></div>
+<a href="#" style="font-size: 14px; font-weight: 600">Ouvrir la fiche cliente →</a>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 'a3' }; }
+  renderVals() {
+    const pay = {
+      red: { label: 'Aucun paiement', s: 'background:#FDE7E5;color:#912018;border:1px solid #F3B4AE' },
+      orange: { label: 'Acompte reçu', s: 'background:#FDEBD5;color:#8A4300;border:1px solid #F2C08A' },
+      green: { label: 'Payé', s: 'background:#DDF1E2;color:#1A5F30;border:1px solid #A9D8B6' }
+    };
+    const badge = (k) => pay[k].s + ';font-size:11px;font-weight:600;padding:2px 8px;white-space:nowrap';
+    const pros = [{ ini: 'L', name: 'Laurence' }, { ini: 'C', name: 'Chadia' }];
+    const appts = [
+      { id: 'a1', col: 0, s: 9, d: 2, time: '09:00 – 11:00', client: '[Cliente A]', service: 'Mega volume russe', price: '100,00 €', pay: 'green', due: '0 €', consent: 'non requis' },
+      { id: 'a3', col: 0, s: 13.5, d: 2.5, time: '13:30 – 16:00', client: '[Cliente C]', service: 'Cover ancien maquillage semi-permanent', price: '300,00 €', pay: 'orange', due: '[SOLDE] €', consent: 'signé le [DATE] · PDF', isNew: true },
+      { id: 'a7', col: 0, s: 16, d: 1.5, time: '16:00 – 17:30', client: '[Cliente G]', service: 'Retouche sourcils (-6 mois)', price: '120,00 €', pay: 'red', due: '120,00 €', consent: 'signé le [DATE] · PDF' },
+      { id: 'a2', col: 1, s: 9, d: 1.5, time: '09:00 – 10:30', client: '[Cliente B]', service: 'Remplissage cil à cil (-3 sem.)', price: '50,00 €', pay: 'orange', due: '[SOLDE] €', consent: 'non requis' },
+      { id: 'a6', col: 1, s: 10.5, d: 2, time: '10:30 – 12:30', client: '[Cliente F]', service: 'Wispy / Kim K', price: '110,00 €', pay: 'green', due: '0 €', consent: 'non requis' },
+      { id: 'a4', col: 1, s: 14, d: 1.5, time: '14:00 – 15:30', client: '[Cliente D]', service: 'Pose mixte', price: '75,00 €', pay: 'red', due: '75,00 €', consent: 'non requis', isNew: true }
+    ];
+    const blocks = [
+      { col: 0, s: 11, d: 2.5, title: 'Indisponible', sub: 'Motif privé' },
+      { col: 1, s: 12.5, d: 1, title: 'Pause', sub: 'Récurrente · lun–sam' }
+    ];
+    const pos = (s, d) => 'position:absolute;left:6px;right:6px;top:' + ((s - 9) * 60 + 2) + 'px;height:' + (d * 60 - 4) + 'px;box-sizing:border-box;font-family:Archivo,sans-serif;font-size:11px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:7px 9px;overflow:hidden;text-align:left;';
+    const accent = { red: '#B42318', orange: '#E07B12', green: '#1F7A3D' };
+    const cols = pros.map((p, ci) => ({
+      ...p,
+      items: blocks.filter((b) => b.col === ci).map((b) => ({ block: true, appt: false, title: b.title, sub: b.sub, style: pos(b.s, b.d) + 'background:repeating-linear-gradient(45deg,#EEECF0 0 8px,#E2DFE6 8px 16px);color:#55505A;border:1px dashed #B3ADBA' }))
+        .concat(appts.filter((a) => a.col === ci).map((a) => {
+          const on = a.id === this.state.sel;
+          return {
+            block: false, appt: true, time: a.time, client: a.client, service: a.service, isNew: !!a.isNew,
+            payLabel: pay[a.pay].label, badgeStyle: badge(a.pay), on: String(on),
+            pick: () => this.setState({ sel: a.id }),
+            style: pos(a.s, a.d) + 'cursor:pointer;color:#0E0E10;background:' + (on ? '#EFE7FD' : '#FFFFFF') + ';border:1px solid ' + (on ? '#0E0E10' : '#D9D5DE') + ';border-left:4px solid ' + accent[a.pay] + (on ? ';outline:2px solid #0E0E10;outline-offset:-1px' : '')
+          };
+        }))
+    }));
+    const a = appts.find((x) => x.id === this.state.sel) || appts[0];
+    const items = ['Planning', 'Clientes', 'Formations', 'Boutique & stock', 'Caisse', 'Rapports', 'Campagnes', 'Réglages'];
+    return {
+      menu: items.map((l, i) => ({ label: l, current: i === 0 ? 'page' : 'false', style: 'display:flex;align-items:center;min-height:44px;padding:0 10px;font-size:14px;text-decoration:none;' + (i === 0 ? 'background:#B79CF2;color:#0E0E10;font-weight:600' : 'color:#C9C4CF') })),
+      hours: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'],
+      cols,
+      sel: { price: a.price, client: a.client, service: a.service, time: a.time, pro: pros[a.col].name, due: a.due, consent: a.consent, payLabel: pay[a.pay].label, badgeStyle: badge(a.pay) }
+    };
+  }
+}
+</script>
+</body>
+</html>
