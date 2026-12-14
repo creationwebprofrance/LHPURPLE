@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Instrument_Sans, Instrument_Serif, Italiana } from "next/font/google";
 import Link from "next/link";
 import { description, instagram } from "../lib/contenu";
+import { CartProvider } from "./boutique/Cart";
 import Header from "./Header";
 import styles from "./layout.module.css";
 
@@ -23,17 +24,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={[serif.variable, sans.variable, brand.variable].join(" ")}>
       <body>
-        <Header />
-        <main>{children}</main>
+        <CartProvider>
+          <Header />
+          <main>{children}</main>
+        </CartProvider>
         <footer className={styles.footer}>
           <div className="wrap px">
             <nav aria-label="Pied de page">
               <Link href="/prestations#faq">FAQ</Link>
               <Link href="/#contact">Contact</Link>
               <a href={instagram}>Instagram</a>
-              <span>Mentions légales</span>
-              <span>CGV</span>
-              <span>Confidentialité &amp; cookies</span>
+              <Link href="/mentions-legales">Mentions légales</Link>
+              <Link href="/cgv">CGV</Link>
+              <Link href="/confidentialite">Confidentialité &amp; cookies</Link>
             </nav>
             <form aria-label="Inscription aux actualités" aria-disabled="true">
               <label htmlFor="newsletter">Actualités et sessions (facultatif)</label>

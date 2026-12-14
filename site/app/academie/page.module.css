@@ -1,0 +1,23 @@
+.hero { padding-block: 28px; background: var(--surface); }
+.hero h1 { font-size: calc(46px * var(--hs)); }
+.hero p { margin: 12px 0 28px; font-size: 15px; line-height: 1.5; }
+.photo { height: calc(240px * var(--hs) * var(--hs)); }
+.content { display: flex; flex-direction: column; gap: 14px; padding-block: 18px 32px; }
+.info { font-size: 14px; }
+.info h2 { font: 600 16px var(--font-sans), sans-serif; letter-spacing: normal; margin-bottom: 8px; }
+.row { display: flex; justify-content: space-between; gap: 8px; padding-block: 8px; border-top: 1px solid var(--soft); }
+.row span + span, .info label, .info p, .info small { color: var(--muted); }
+.info label { display: flex; flex-direction: column; gap: 6px; margin-block: 10px; font-size: 13px; }
+.info select {
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--soft);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  opacity: 1;
+}
+.info span + h2 { margin: 8px 0 4px; }
+.info p { margin-bottom: 10px; }

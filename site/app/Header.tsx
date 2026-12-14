@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
+import { useCart } from "./boutique/Cart";
 import logo from "../public/logo/LH-PURPLE-logo-clair.png";
 import styles from "./Header.module.css";
 
@@ -18,7 +19,8 @@ export default function Header() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
-  const back = path === "/prestations";
+  const { count } = useCart();
+  const back = path === "/prestations" || path === "/academie" || path === "/boutique";
 
   return (
     <header className={styles.header} onKeyDown={(event) => {
@@ -35,7 +37,9 @@ export default function Header() {
                 <path d="M19 12H5M11 6l-6 6 6 6" />
               </svg>
             </Link>
-            <span>Prestations &amp; tarifs</span>
+            {path === "/prestations" ? <span>Prestations &amp; tarifs</span> : (
+              <Image src={logo} alt="LH Purple" height={46} width={56} />
+            )}
           </>
         ) : (
           <>
@@ -56,7 +60,13 @@ export default function Header() {
               onClick={() => setOpen(false)}>{label}</Link>
           ))}
         </nav>
-        <Link className={styles.book} href="/reserver" onClick={() => setOpen(false)}>Réserver</Link>
+        {path === "/boutique" ? (
+          <a className={styles.book} href="#panier" aria-live="polite">Panier ({count})</a>
+        ) : path === "/academie" ? (
+          <Link className={styles.book} href="/espace">Espace élève</Link>
+        ) : (
+          <Link className={styles.book} href="/reserver" onClick={() => setOpen(false)}>Réserver</Link>
+        )}
       </div>
     </header>
   );

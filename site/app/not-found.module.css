@@ -1,0 +1,4 @@
+.message { padding-block: 64px; text-align: center; }
+.message h1 { font-size: calc(46px * var(--hs)); }
+.message p { margin-block: 14px 28px; color: var(--muted); }
+.message div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }

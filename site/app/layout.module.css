@@ -1,7 +1,6 @@
 .footer { background: var(--surface); color: white; font-size: 14px; padding-block: 28px; }
 .footer nav { display: flex; flex-wrap: wrap; gap: 0 18px; margin-bottom: 14px; }
 .footer nav > * { display: flex; min-height: 44px; min-width: 44px; align-items: center; }
-.footer nav span { text-decoration: underline; }
 .footer form { display: grid; gap: 6px; max-width: 440px; }
 .footer form div { display: flex; gap: 6px; }
 .footer input, .footer button { min-height: 44px; border-radius: var(--br); border: 1px solid white; }

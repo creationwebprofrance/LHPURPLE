@@ -1,0 +1,32 @@
+.catalogue { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 16px; }
+.catalogue h1 { font-size: calc(40px * var(--hs)); }
+.catalogue p { font-size: 14px; color: var(--muted); }
+.products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.products button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 14px;
+}
+.products strong { font-weight: 600; line-height: 1.3; }
+.photo { width: 100%; height: 160px; }
+.photo img { object-fit: none; }
+.photo span {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
+  background: var(--surface);
+  border-radius: var(--br);
+  font-size: 20px;
+}
+.products button:hover .photo span { background: var(--primary); color: var(--primary-ink); }
+.price { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+
+@media (min-width: 700px) {
+  .products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

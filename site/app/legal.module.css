@@ -1,0 +1,7 @@
+.page { max-width: 760px; margin-inline: auto; padding-block: 36px 56px; }
+.page h1 { font-size: calc(40px * var(--hs)); margin-bottom: 18px; }
+.page h2 { margin: 28px 0 10px; }
+.page p { color: var(--muted); line-height: 1.6; font-size: 15px; }
+.page p + p { margin-top: 10px; }
+.page p a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+.page p a:hover { color: var(--accent); }

@@ -1,0 +1,6 @@
+.meta, .price { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.meta, .session p, .session small { font-size: 12px; color: var(--muted); }
+.session h2 { margin-block: 8px; font-size: calc(24px * var(--hs)); }
+.session p { font-size: 13px; }
+.price { margin-block: 12px; align-items: center; font-size: 18px; }
+.session small { display: block; margin-top: 8px; text-align: center; }
