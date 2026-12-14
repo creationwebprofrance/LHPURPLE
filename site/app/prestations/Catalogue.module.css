@@ -1,0 +1,16 @@
+.intro { padding-block: 24px 8px; display: flex; flex-direction: column; gap: 14px; }
+.intro h1 { font-size: calc(40px * var(--hs)); }
+.intro p, .list p { font-size: 14px; line-height: 1.5; color: var(--muted); }
+.list { padding-block: 8px; }
+.list a {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding-block: 13px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--soft);
+  text-decoration: none;
+}
+.list span:first-child { flex: 1; font: italic 400 19px var(--font-serif), serif; }
+.list span:nth-child(2) { font-size: 12px; color: var(--muted); }
+.list span:last-child { width: 56px; text-align: right; font: italic 400 20px var(--font-serif), serif; }

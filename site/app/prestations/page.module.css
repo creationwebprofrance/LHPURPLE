@@ -1,0 +1,9 @@
+.sheet { margin-block: 16px; font-size: 14px; }
+.photo { height: 190px; margin-bottom: 14px; }
+.sheet p { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+.sheet h2 { margin-top: 8px; font-size: calc(26px * var(--hs)); }
+.price { display: flex; gap: 16px; margin-block: 12px; }
+.price > * { min-width: 0; overflow-wrap: anywhere; }
+.price span:last-child { color: var(--muted); }
+.rule { background: var(--surface2); padding: 12px; border-radius: var(--r); line-height: 1.5; }
+.sheet ul { margin: 12px 0 14px; padding-left: 18px; line-height: 1.6; color: var(--muted); }
