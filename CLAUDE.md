@@ -26,6 +26,8 @@ Ce dossier reprend le travail fait dans une conversation Claude (décembre 2026)
 - Le logo d'origine est petit (environ 440 px de large). Demander à Laurence le fichier en haute définition ou en SVG.
 - Une partie des photos sont des illustrations provisoires (les fichiers `gen-*.jpg`). Elles sont à remplacer par de vraies photos du studio et de ses réalisations. Les fichiers `ig-*.jpg` sont des captures de son Instagram.
 - La prochaine grande étape est de **coder le vrai site** à partir du modèle 5. La pile technique et l'hébergement ne sont pas encore choisis : demande à Lucas avant de partir sur une solution.
+- **Paiement en ligne (Stripe, Alma) : en second temps** (décision de Lucas, 14/12/2026). La première version du site se fait sans paiement en ligne ; prévoir le code pour pouvoir l'ajouter ensuite sans tout reprendre.
+- Aperçu des maquettes en ligne : https://lhpurple-apercu.vercel.app (projet Vercel `lhpurple-apercu`, construit par `rendu/build_apercu.py`).
 
 ## Organisation du dossier
 
