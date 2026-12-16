@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LH Purple — Cils, sourcils et semi-permanent à Jarry, Guadeloupe</title>
+  <meta name="description" content="Studio et académie du regard à Jarry (Guadeloupe) : extensions de cils, volume russe, wispy, brow lift, microblading et microshading. 10 ans d'expertise du regard." />
+  <meta name="theme-color" content="#0c0710" />
+  <link rel="icon" href="/media/logo.png" />
+  <link rel="preload" as="image" href="/media/hero_poster.jpg" />
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <!-- Loader : les cils se posent un à un sur la paupière, puis l'œil s'ouvre sur le site -->
+  <!-- un drap noir percé d'une amande : fermée, elle s'ouvre puis grandit jusqu'à révéler la page -->
+  <div class="loader" id="loader" role="progressbar" aria-label="Chargement">
+    <svg class="loader__svg" id="loaderSvg" aria-hidden="true">
+      <path class="loader__shade" id="loaderShade" fill-rule="evenodd" />
+      <path class="loader__lid" id="loaderLid" />
+      <g id="loaderLashes"></g>
+    </svg>
+    <p class="loader__count" id="loaderMid"><b id="loaderCount">0</b><span>cils posés</span></p>
+    <p class="loader__brand">LH Purple</p>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true"><i class="cursor__ring"></i><i class="cursor__dot"></i><span id="cursorLabel"></span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar" id="topbar">
+    <a href="#top" class="topbar__logo" aria-label="LH Purple, accueil"><span class="logo-mask"></span></a>
+    <nav class="topbar__nav" aria-label="Navigation">
+      <a href="#regards">Cils</a>
+      <a href="#sourcils">Sourcils</a>
+      <a href="#tarifs">Tarifs</a>
+      <a href="#studio">Studio</a>
+      <a href="#academie">Académie</a>
+    </nav>
+    <a class="pill pill--neon" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener" data-magnetic><span>Réserver</span></a>
+    <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><i></i><i></i></button>
+  </header>
+
+  <!-- Menu plein écran (téléphone) : il s'ouvre comme un œil -->
+  <div class="menu" id="menu" aria-hidden="true">
+    <nav>
+      <a href="#regards"><small>01</small>Cils</a>
+      <a href="#sourcils"><small>02</small>Sourcils</a>
+      <a href="#tarifs"><small>03</small>Tarifs</a>
+      <a href="#studio"><small>04</small>Studio</a>
+      <a href="#academie"><small>05</small>Académie</a>
+      <a href="#contact"><small>06</small>Nous trouver</a>
+    </nav>
+    <a class="pill pill--neon" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener"><span>Prendre rendez-vous</span></a>
+  </div>
+
+  <main id="top">
+    <!-- HERO : le regard dans le noir, le curseur est un ring light -->
+    <section class="hero" id="hero">
+      <canvas class="hero__gl" id="heroGl"></canvas>
+      <video id="heroVideo" src="/media/hero.mp4" poster="/media/hero_poster.jpg" muted loop playsinline preload="auto" crossorigin="anonymous"></video>
+      <div class="hero__inner">
+        <p class="kicker reveal">Cils · Sourcils · Semi-permanent</p>
+        <h1 class="hero__title">
+          <span class="line"><span>Votre regard,</span></span>
+          <span class="line"><span><em>tout en douceur</em></span></span>
+        </h1>
+        <div class="hero__cta reveal">
+          <a class="pill pill--neon pill--big" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener" data-magnetic><span>Prendre rendez-vous</span></a>
+          <a class="link" href="#regards">Essayer un regard <b>↓</b></a>
+        </div>
+      </div>
+      <p class="hero__corner hero__corner--l reveal">Studio &amp; académie<br />Jarry, Guadeloupe</p>
+      <p class="hero__corner hero__corner--r reveal">10 ans d'expertise<br />du regard</p>
+      <p class="hero__hint reveal" id="heroHint">Promenez la lumière</p>
+    </section>
+
+    <!-- BANDE DÉFILANTE -->
+    <section class="strip" aria-label="Nos prestations">
+      <div class="strip__track" id="stripTrack">
+        <span>Volume russe</span><i></i><span>Wispy Kim K</span><i></i><span>Brow lift</span><i></i><span>Microblading</span><i></i><span>Rehaussement de cils</span><i></i><span>Microshading</span><i></i><span>Eye-liner</span><i></i>
+      </div>
+    </section>
+
+    <!-- MANIFESTE -->
+    <section class="manifesto" id="manifeste">
+      <p class="kicker">LH Purple</p>
+      <p class="manifesto__text" id="manifestoText">Un regard ne se maquille pas, il se dessine. Depuis dix ans, Laurence pose, rehausse et trace des regards à Jarry, cil après cil, poil après poil, avec des gestes qu'elle transmet aujourd'hui à son académie.</p>
+      <div class="stats">
+        <div class="stat"><b><span data-count="10">0</span></b><span>ans d'expertise du regard</span></div>
+        <div class="stat"><b><span data-count="9000">0</span>+</b><span>abonnées sur Instagram</span></div>
+        <div class="stat"><b><span data-count="5">0</span>/5</b><span>note de nos clientes</span></div>
+      </div>
+    </section>
+
+    <!-- LE GESTE : la pose d'une extension, image par image, au défilement -->
+    <section class="geste" id="geste">
+      <div class="geste__pin">
+        <canvas id="gesteCanvas" aria-label="Pose d'une extension de cil à la pince"></canvas>
+        <div class="geste__veil"></div>
+        <div class="geste__head">
+          <p class="kicker">Le geste</p>
+          <h2><span class="line"><span>Cil</span></span><span class="line"><span><em>à cil.</em></span></span></h2>
+        </div>
+        <ol class="geste__steps" id="gesteSteps">
+          <li><span>01</span><h3>Isoler</h3><p>Une première pince écarte un seul cil naturel de ses voisins.</p></li>
+          <li><span>02</span><h3>Poser</h3><p>L'extension vient se fixer sur ce cil, jamais sur la peau.</p></li>
+          <li><span>03</span><h3>Recommencer</h3><p>Un cil, puis le suivant, jusqu'à ce que le regard soit dessiné.</p></li>
+        </ol>
+        <div class="geste__bar" aria-hidden="true"><i id="gesteProg"></i></div>
+      </div>
+    </section>
+
+    <!-- ESSAYER UN REGARD : les cils réagissent au curseur, chaque style change l'œil -->
+    <section class="regards" id="regards">
+      <div class="regards__head">
+        <p class="kicker">Cils</p>
+        <h2><span class="line"><span>Essayez</span></span><span class="line"><span><em>un regard.</em></span></span></h2>
+        <p>Choisissez un style : l'œil se redessine. Effleurez les cils, ils ploient. Un clic, il cligne.</p>
+      </div>
+      <div class="regards__body">
+        <div class="eye" id="eyeWrap">
+          <canvas id="eyeCanvas" aria-label="Simulation de l'œil avec le style de cils choisi"></canvas>
+          <p class="eye__name" id="eyeName">Volume russe</p>
+        </div>
+        <div class="styles" role="radiogroup" aria-label="Style de cils" id="styles">
+          <button type="button" role="radio" data-style="naturel" aria-checked="false"><span>Extensions naturelles</span><small>1h30</small><b>55 €</b></button>
+          <button type="button" role="radio" data-style="mixte" aria-checked="false"><span>Pose mixte</span><small>1h30</small><b>75 €</b></button>
+          <button type="button" role="radio" data-style="volume" aria-checked="true" class="on"><span>Volume russe</span><small>1h30</small><b>90 €</b></button>
+          <button type="button" role="radio" data-style="mega" aria-checked="false"><span>Mega volume russe</span><small>2h</small><b>100 €</b></button>
+          <button type="button" role="radio" data-style="wispy" aria-checked="false"><span>Wispy / Kim K</span><small>2h</small><b>110 €</b></button>
+          <button type="button" role="radio" data-style="rehaussement" aria-checked="false"><span>Rehaussement de cils</span><small>1h</small><b>55 €</b></button>
+          <p class="styles__why" id="styleWhy" aria-live="polite"></p>
+          <a class="pill pill--ink" id="styleCta" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener" data-magnetic><span id="styleCtaLabel">Réserver ce regard · 90 €</span></a>
+          <p class="styles__note">Remplissage à moins de 3 semaines : 50 €. Dépose : 10 €.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOURCILS : le sourcil se dessine poil à poil, ou point à point -->
+    <section class="brows" id="sourcils">
+      <div class="brows__head">
+        <p class="kicker">Sourcils &amp; semi-permanent</p>
+        <h2><span class="line"><span>Poil à poil,</span></span><span class="line"><span><em>ou point à point.</em></span></span></h2>
+      </div>
+      <div class="brows__stage">
+        <div class="brows__drawing">
+          <svg id="browSvg" viewBox="20 40 620 170" aria-label="Dessin du sourcil selon la technique choisie"><g id="browStrokes"></g></svg>
+          <div class="chips" id="browChips" role="radiogroup" aria-label="Technique">
+            <button type="button" role="radio" data-mode="lift" aria-checked="false">Brow lift</button>
+            <button type="button" role="radio" data-mode="blading" aria-checked="true" class="on">Microblading</button>
+            <button type="button" role="radio" data-mode="shading" aria-checked="false">Microshading</button>
+          </div>
+          <p class="brows__why" id="browWhy" aria-live="polite"></p>
+        </div>
+        <figure class="brows__photo brows__photo--a"><img src="/media/browlift.jpg" alt="Sourcil restructuré après un brow lift" loading="lazy" /></figure>
+        <figure class="brows__photo brows__photo--b"><img src="/media/microblading.jpg" alt="Tracé des poils au stylet de microblading" loading="lazy" /></figure>
+      </div>
+    </section>
+
+    <!-- TARIFS -->
+    <section class="prices" id="tarifs">
+      <div class="prices__head">
+        <h2><span class="line"><span>La carte</span></span><span class="line"><span><em>du regard.</em></span></span></h2>
+        <p>Un doute ? Prenez un rendez-vous conseil : 10 €, déduits de la prestation.</p>
+      </div>
+      <div class="prices__cols">
+        <div class="pcol">
+          <h3>Lashes</h3>
+          <ul>
+            <li><span>Extensions naturelles</span><i></i><small>1h30</small><b>55 €</b></li>
+            <li><span>Pose mixte</span><i></i><small>1h30</small><b>75 €</b></li>
+            <li><span>Volume russe</span><i></i><small>1h30</small><b>90 €</b></li>
+            <li><span>Mega volume russe</span><i></i><small>2h</small><b>100 €</b></li>
+            <li><span>Wispy / Kim K</span><i></i><small>2h</small><b>110 €</b></li>
+            <li><span>Rehaussement de cils</span><i></i><small>1h</small><b>55 €</b></li>
+            <li><span>Remplissage cil à cil ou mixte (−3 sem.)</span><i></i><small>1h–1h30</small><b>50 €</b></li>
+            <li><span>Dépose</span><i></i><small>30 min</small><b>10 €</b></li>
+          </ul>
+        </div>
+        <div class="pcol">
+          <h3>Brows</h3>
+          <ul>
+            <li><span>Brow lift</span><i></i><small>1h</small><b>50 €</b></li>
+            <li><span>Épilation pince + teinture</span><i></i><small>30 min</small><b>25 €</b></li>
+            <li><span>Teinture sourcils</span><i></i><small>30 min</small><b>15 €</b></li>
+            <li><span>Épilation à la pince</span><i></i><small>30 min</small><b>10 €</b></li>
+          </ul>
+        </div>
+        <div class="pcol">
+          <h3>Semi-permanent</h3>
+          <ul>
+            <li><span>Microblading</span><i></i><small>2h</small><b>220 €</b></li>
+            <li><span>Microshading</span><i></i><small>2h</small><b>250 €</b></li>
+            <li><span>Eye-liner</span><i></i><small>2h</small><b>170 €</b></li>
+            <li><span>Ras de cils</span><i></i><small>1h30</small><b>150 €</b></li>
+            <li><span>Cover ancien tracé</span><i></i><small>2h30</small><b>300 €</b></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDIO : le néon s'allume -->
+    <section class="studio" id="studio">
+      <div class="studio__img"><img src="/media/studio.jpg" alt="Le studio : fauteuil, ring light et néon violet" loading="lazy" /></div>
+      <p class="neon" id="neon" aria-label="Purple lashes and brows"><span>Purple</span> <span>lashes &amp; brows</span></p>
+      <div class="studio__txt">
+        <p class="kicker">Le studio</p>
+        <h2>« Un beau regard, c'est d'abord <em>un regard reposé.</em> »</h2>
+        <p>Laurence, esthéticienne spécialisée dans la beauté du regard, a fondé LH Purple il y a dix ans. Chadia, formée par elle, applique les mêmes protocoles. Au studio, Z.A Maya Hall à Jarry : un fauteuil où l'on s'endort, une boisson offerte et le temps qu'il faut.</p>
+        <figure class="studio__portrait"><img src="/media/laurence.jpg" alt="Laurence, fondatrice de LH Purple" loading="lazy" /><figcaption>Laurence, fondatrice</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- RING : la galerie tourne comme un ring light -->
+    <section class="ring" id="ring" aria-label="Galerie">
+      <div class="ring__pin">
+        <div class="ring__wheel" id="ringWheel">
+          <figure><img src="/media/wispy.jpg" alt="Regard wispy" loading="lazy" /></figure>
+          <figure><img src="/media/geste.jpg" alt="Pose cil à cil" loading="lazy" /></figure>
+          <figure><img src="/media/browlift.jpg" alt="Brow lift" loading="lazy" /></figure>
+          <figure><img src="/media/naturel.jpg" alt="Extensions naturelles" loading="lazy" /></figure>
+          <figure><img src="/media/hero_eye.jpg" alt="Volume russe" loading="lazy" /></figure>
+          <figure><img src="/media/produits.jpg" alt="Produits professionnels" loading="lazy" /></figure>
+          <figure><img src="/media/microblading.jpg" alt="Microblading" loading="lazy" /></figure>
+          <figure><img src="/media/academie.jpg" alt="Formation sur tête d'entraînement" loading="lazy" /></figure>
+          <figure><img src="/media/studio.jpg" alt="Le studio" loading="lazy" /></figure>
+          <figure><img src="/media/wispy.jpg" alt="" loading="lazy" /></figure>
+        </div>
+        <div class="ring__mid">
+          <p class="kicker">Instagram</p>
+          <h2><em>Regards</em><br />signés</h2>
+          <a class="link" href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener">@lhpurple.lashesandbrows ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACADÉMIE : des cartes d'embarquement -->
+    <section class="academy" id="academie">
+      <div class="academy__head">
+        <div>
+          <p class="kicker">Lash Academy</p>
+          <h2><span class="line"><span>Apprendre le geste,</span></span><span class="line"><span><em>puis le transmettre.</em></span></span></h2>
+        </div>
+        <p>Formations extensions de cils et browlift, en petits groupes, dans les Antilles, en Guyane, à La Réunion et au Sénégal. Les dates sont annoncées sur Instagram.</p>
+        <figure class="academy__img"><img src="/media/academie.jpg" alt="Stagiaires s'exerçant à la pose sur tête d'entraînement" loading="lazy" /></figure>
+      </div>
+      <div class="passes" id="passes">
+        <article class="pass">
+          <div class="pass__main">
+            <small>Formation · Débutante</small>
+            <h3>Extensions de cils</h3>
+            <div class="pass__route"><span>Au studio</span><i></i><span>Jarry</span></div>
+          </div>
+          <div class="pass__stub"><small>Places</small><b>Limitées</b><small>Date</small><b>À venir</b></div>
+        </article>
+        <article class="pass pass--wait">
+          <div class="pass__main">
+            <small>Formation · Tous niveaux</small>
+            <h3>Browlift &amp; teinture</h3>
+            <div class="pass__route"><span>Jarry</span><i></i><span>Martinique</span></div>
+          </div>
+          <div class="pass__stub"><small>Places</small><b>Liste d'attente</b><small>Date</small><b>À venir</b></div>
+        </article>
+        <article class="pass">
+          <div class="pass__main">
+            <small>Formation · Débutante</small>
+            <h3>Cils &amp; browlift</h3>
+            <div class="pass__route"><span>Jarry</span><i></i><span>Guyane</span></div>
+          </div>
+          <div class="pass__stub"><small>Places</small><b>Limitées</b><small>Date</small><b>À venir</b></div>
+        </article>
+        <a class="pill pill--ink" href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener" data-magnetic><span>Demander le programme</span></a>
+      </div>
+    </section>
+
+    <!-- BOUTIQUE -->
+    <section class="shop" id="boutique">
+      <figure class="shop__img"><img src="/media/produits.jpg" alt="Cils, colle, pinces et patchs posés sur du satin lilas" loading="lazy" /></figure>
+      <div class="shop__txt">
+        <p class="kicker">Produits professionnels</p>
+        <h2>Ce qu'on utilise au studio, <em>pour votre table.</em></h2>
+        <ul class="shop__cats"><li>Colles</li><li>Primers &amp; bonders</li><li>Removers</li><li>Cils</li><li>Accessoires</li></ul>
+        <p>Retrait gratuit à Jarry ou livraison en Guadeloupe et dans les zones desservies.</p>
+        <a class="link" href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener">Commander sur Instagram ↗</a>
+      </div>
+    </section>
+
+    <!-- AVIS -->
+    <section class="reviews" id="avis">
+      <div class="stars" aria-label="Note de 5 sur 5"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="reviews__track" id="reviews">
+        <blockquote><p>« Une prestation maîtrisée, des conseils et explications précis pour me guider en tant que cliente. »</p><cite>Tatiana L. · avis vérifié</cite></blockquote>
+        <blockquote><p>« Très bon accueil, lieu propre. Travail sérieux et résultats magnifiques. »</p><cite>Valerie H. · avis vérifié</cite></blockquote>
+      </div>
+    </section>
+
+    <!-- NOUS TROUVER -->
+    <section class="contact" id="contact">
+      <div class="contact__book">
+        <h2><span class="line"><span>À tout de suite</span></span><span class="line"><span><em>au studio.</em></span></span></h2>
+        <a class="pill pill--neon pill--big" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener" data-magnetic><span>Prendre rendez-vous</span></a>
+      </div>
+      <div class="contact__cols">
+        <div><h4>Adresse</h4><span>Z.A Maya Hall, rue Henri Becquerel</span><span>Jarry, 97122 Baie-Mahault</span><a class="link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Z.A%20Maya%20Hall%2C%20rue%20Henri%20Becquerel%2C%20Jarry%2C%2097122%20Baie-Mahault%2C%20Guadeloupe" target="_blank" rel="noopener">Itinéraire ↗</a></div>
+        <div><h4>Horaires</h4><span class="h"><span>Lundi – vendredi</span><b>9h – 18h</b></span><span class="h"><span>Samedi</span><b>9h – 17h</b></span><span class="h"><span>Dimanche</span><b>Fermé</b></span></div>
+        <div><h4>Suivre</h4><a href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener">Instagram ↗</a><span>Avant / après, coulisses et dates de formation.</span></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer-spacer" id="footerSpacer"></div>
+  <!-- Pied de page : la paupière se referme, le nom s'allume -->
+  <footer class="footer" id="footer">
+    <svg class="footer__lid" id="footerLid" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path id="footerLidPath" d="M0 0 H1440 V40 Q720 120 0 40 Z" /><g id="footerLashes"></g></svg>
+    <p class="footer__bye">Fermez les yeux, on s'occupe du reste.</p>
+    <div class="footer__word" id="footerWord" aria-label="LH Purple"></div>
+    <div class="footer__legal"><span>© 2026 LH Purple · Jarry, Guadeloupe</span><a href="#top">Rouvrir les yeux ↑</a><span>Refonte · proposition de démonstration</span></div>
+  </footer>
+</body>
+</html>
