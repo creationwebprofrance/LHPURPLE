@@ -1,7 +1,9 @@
 # LH Purple — refonte (proposition de démonstration)
 
-Site one-page immersif pour LH Purple, studio cils, sourcils et semi-permanent à Jarry (Guadeloupe).
+Site one-page pour LH Purple, studio et académie de cils, sourcils et semi-permanent à Jarry (Guadeloupe).
 Indépendant du site Next.js de `site/` : rien n'y est modifié.
+
+En ligne : https://lhpurple-refonte.vercel.app (non indexé).
 
 ## Lancer
 
@@ -11,26 +13,37 @@ npm run dev      # http://localhost:5176
 npm run build    # dist/
 ```
 
-## Ce qu'il y a dedans
+## Direction
 
-- **Ouverture** : une paupière se dessine, les cils se posent un à un, puis l'œil s'ouvre sur l'accueil.
-- **Accueil** : vidéo d'un œil dans une nuit violette (Three.js) ; une ring light suit la souris ou le doigt.
-- **Cil à cil** : le geste de pose en séquence d'images, piloté par le défilement.
-- **Simulateur** (`src/eye.js`) : chaque style de cils redessine l'œil avec son vrai prix ; les cils plient au passage du pointeur.
-- **Sourcils** (`src/brow.js`) : sourcil dessiné en direct en brow lift, microblading ou microshading.
-- Tarifs (vraie grille de `lib/prestations.ts`), studio avec néon, galerie en anneau, académie en cartes d'embarquement, boutique, avis, contact, pied de page qui se referme comme une paupière.
+Modèle 5 « Noir signature » : fond `#0B0A0C`, texte `#F2EEF4`, violet `#A77BE0` ;
+titres en Instrument Serif, texte en Instrument Sans, la marque en Italiana.
+Un seul univers « satin et lumière » : des objets du métier détourés (pince, palette de cils, goupillon, ruban de satin)
+flottent au-dessus de grandes compositions typographiques, et le fond glisse d'une teinte à l'autre au fil des sections.
 
-Pile : Vite, GSAP + ScrollTrigger, Lenis, Three.js. Polices : Italiana, Bodoni Moda, Manrope, Sacramento.
+## Déroulé
+
+1. **Chargement** : compteur, logo, puis un rideau qui découvre la vidéo d'accueil.
+2. **Accueil** : vidéo plein écran, titre en grand, pince et palette qui suivent la souris.
+3. **Manifeste** : le texte s'allume mot à mot au défilement, chiffres clés.
+4. **Le geste** : séquence d'images pilotée par le défilement (isoler, poser, recommencer).
+5. **La carte** : vrais tarifs en trois onglets (cils, sourcils, semi-permanent), photo qui suit le pointeur au survol.
+6. **Au millimètre près** : les outils flottent à différentes profondeurs (un clic les fait sauter).
+7. **Le studio** : Laurence et Chadia, puis une galerie qui défile à l'horizontale.
+8. **L'académie** : sessions par territoire.
+9. **Avis** (vrais avis clientes) et **réservation** (lien Bookinbeautiful).
+10. **Pied de page** révélé sous la page, avec « LH PURPLE » en grand.
+
+Pile : Vite, GSAP + ScrollTrigger, Lenis.
 
 ## Médias
 
-Photos et vidéos générées avec Runway (illustrations provisoires, à remplacer par de vraies photos du studio).
+Photos, vidéos et objets détourés générés avec Runway (illustrations provisoires, à remplacer par de vraies photos du studio).
 Le portrait de Laurence vient d'Instagram, le logo de `logo/`.
 
 Les originaux vont dans `raw/` (ignoré par git) ; `npm run media` produit `public/media/` et `public/frames/`.
 
 ## À valider
 
-- Typographie et fonds différents du modèle 5 (logo et violet `#A77BE0` conservés).
-- Dates de l'académie « À venir ».
+- Dates des sessions de l'académie (« Date à venir »).
 - Réservation : lien Bookinbeautiful de la bio Instagram.
+- Textes du manifeste et des légendes : rédaction proposée, à relire avec Laurence.

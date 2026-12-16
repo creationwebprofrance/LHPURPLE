@@ -1,230 +1,193 @@
 import './style.css'
 import '@fontsource/italiana'
-import '@fontsource-variable/bodoni-moda/opsz-italic.css'
-import '@fontsource-variable/manrope'
-import '@fontsource/sacramento'
+import '@fontsource/instrument-serif/400.css'
+import '@fontsource/instrument-serif/400-italic.css'
+import '@fontsource-variable/instrument-sans'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { initHero } from './hero.js'
-import { initEye } from './eye.js'
-import { initBrow } from './brow.js'
 
-// the eye always opens on the hero, never where the last visit stopped
+// the page always opens on the hero, never where the last visit stopped
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
 scrollTo(0, 0)
 
 gsap.registerPlugin(ScrollTrigger)
+// dev only: lets the preview step GSAP by hand when its pane is in the background
+if (import.meta.env.DEV) window.gsap = gsap
 ScrollTrigger.config({ ignoreMobileResize: true })
 const $ = (s, c = document) => c.querySelector(s)
 const $$ = (s, c = document) => [...c.querySelectorAll(s)]
 const fine = matchMedia('(hover:hover) and (pointer:fine)').matches
-const small = () => innerWidth < 700
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-const NS = 'http://www.w3.org/2000/svg'
+const small = () => innerWidth < 820
 
 /* ---------- smooth scroll ---------- */
-const lenis = new Lenis({ lerp: 0.09 })
+const lenis = new Lenis({ lerp: 0.085 })
 lenis.stop()
 lenis.on('scroll', ScrollTrigger.update)
 gsap.ticker.add((t) => lenis.raf(t * 1000))
 gsap.ticker.lagSmoothing(0)
-const ease4 = (t) => 1 - Math.pow(1 - t, 4)
+const easeOut = (t) => 1 - Math.pow(1 - t, 4)
 $$('a[href^="#"]').forEach((a) =>
   a.addEventListener('click', (e) => {
     const id = a.getAttribute('href')
     if (id.length < 2) return
     e.preventDefault()
-    closeMenu()
-    lenis.scrollTo(id === '#top' ? 0 : id, { duration: 1.8, easing: ease4 })
+    const go = () => lenis.scrollTo(id === '#top' ? 0 : id, { duration: 1.8, easing: easeOut, offset: id === '#top' ? 0 : -20 })
+    if (menuOpen) closeMenu().then(go)
+    else go()
   })
 )
 
-/* ---------- canvases ---------- */
-const hero = initHero()
-const eye = initEye($('#eyeCanvas'), $('#eyeWrap'))
-const brow = initBrow($('#browSvg'))
-gsap.ticker.add((t) => { hero.render(t); eye.render() })
-
-/* ---------- cursor : a small ring light ---------- */
-const cur = $('#cursor')
+/* ---------- cursor ---------- */
+const cur = $('#cursor'), curLabel = $('#cursorLabel')
 if (fine) {
   const cx = gsap.quickTo(cur, 'x', { duration: 0.35, ease: 'power3' })
   const cy = gsap.quickTo(cur, 'y', { duration: 0.35, ease: 'power3' })
   addEventListener('pointermove', (e) => { cx(e.clientX); cy(e.clientY) })
-  addEventListener('pointerdown', () => cur.classList.add('is-down'))
-  addEventListener('pointerup', () => cur.classList.remove('is-down'))
-  // over the hero, the real ring light takes over
-  $('#hero').addEventListener('pointerenter', () => cur.classList.add('is-hidden'))
-  $('#hero').addEventListener('pointerleave', () => cur.classList.remove('is-hidden'))
   $$('a, button').forEach((el) => {
-    el.addEventListener('mouseenter', () => cur.classList.add('is-link'))
-    el.addEventListener('mouseleave', () => cur.classList.remove('is-link'))
+    el.addEventListener('pointerenter', () => cur.classList.add('is-link'))
+    el.addEventListener('pointerleave', () => cur.classList.remove('is-link'))
   })
+  $$('[data-cursor]').forEach((el) => {
+    el.addEventListener('pointerenter', () => { curLabel.textContent = el.dataset.cursor; cur.classList.add('is-big') })
+    el.addEventListener('pointerleave', () => cur.classList.remove('is-big'))
+  })
+  // magnetic buttons
   $$('[data-magnetic]').forEach((el) => {
-    const x = gsap.quickTo(el, 'x', { duration: 0.9, ease: 'elastic.out(1,0.45)' })
-    const y = gsap.quickTo(el, 'y', { duration: 0.9, ease: 'elastic.out(1,0.45)' })
-    el.addEventListener('mousemove', (e) => {
+    const mx = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3' })
+    const my = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3' })
+    el.addEventListener('pointermove', (e) => {
       const r = el.getBoundingClientRect()
-      x((e.clientX - r.left - r.width / 2) * 0.3); y((e.clientY - r.top - r.height / 2) * 0.35)
-      el.style.setProperty('--mx', ((e.clientX - r.left) / r.width) * 100 + '%')
-      el.style.setProperty('--my', ((e.clientY - r.top) / r.height) * 100 + '%')
+      mx((e.clientX - r.left - r.width / 2) * 0.25)
+      my((e.clientY - r.top - r.height / 2) * 0.35)
     })
-    el.addEventListener('mouseleave', () => { x(0); y(0) })
+    el.addEventListener('pointerleave', () => { mx(0); my(0) })
   })
 }
 
-/* ---------- loader : lashes set one by one on a closed lid, then the eye opens onto the site ----------
-   A black sheet with an almond cut in it. Closed, the almond is a single curved line
-   (the lid) and its lashes hang down; counting up sets each lash. Then the lid lifts,
-   the lashes flip up, the hero shows through, and the almond grows past the screen. */
-{
-  const shade = $('#loaderShade'), lid = $('#loaderLid'), lashG = $('#loaderLashes')
-  const N = small() ? 48 : 72
-  const lashes = Array.from({ length: N }, (_, i) => {
-    const p = document.createElementNS(NS, 'path')
-    lashG.appendChild(p)
-    return { t: 0.07 + (i / (N - 1)) * 0.88, g: 0, el: p, j: Math.sin(i * 12.9) * 0.08 }
-  })
-  const S = { a: 0, up: 0, low: 0, dy: 0 }
-  const base = () => Math.min(innerWidth * (small() ? 0.36 : 0.24), 340)
-  S.a = base(); S.up = -S.a * 0.13; S.low = -S.a * 0.13
-  const q = (p0, c, p1, t) => ({ x: (1 - t) ** 2 * p0.x + 2 * (1 - t) * t * c.x + t * t * p1.x, y: (1 - t) ** 2 * p0.y + 2 * (1 - t) * t * c.y + t * t * p1.y })
-  const draw = () => {
-    const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2 - 30 + S.dy
-    const A = { x: cx - S.a, y: cy }, B = { x: cx + S.a, y: cy }
-    const cu = { x: cx, y: cy - 2 * S.up }, cl = { x: cx, y: cy + 2 * S.low }
-    shade.setAttribute('d', `M0 0H${W}V${H}H0Z M${A.x} ${A.y}Q${cu.x} ${cu.y} ${B.x} ${B.y}Q${cl.x} ${cl.y} ${A.x} ${A.y}Z`)
-    lid.setAttribute('d', `M${A.x} ${A.y}Q${cu.x} ${cu.y} ${B.x} ${B.y}`)
-    // lashes point down while the lid is closed, up once it lifts
-    const flip = gsap.utils.clamp(-1, 1, S.up / (S.a * 0.16))
-    for (const l of lashes) {
-      if (l.g <= 0) { l.el.setAttribute('d', ''); continue }
-      const p = q(A, cu, B, l.t)
-      const tx = 2 * (1 - l.t) * (cu.x - A.x) + 2 * l.t * (B.x - cu.x), ty = 2 * (1 - l.t) * (cu.y - A.y) + 2 * l.t * (B.y - cu.y)
-      const tl = Math.hypot(tx, ty)
-      let nx = ty / tl, ny = -tx / tl // the side away from the eye
-      if (ny > 0) { nx = -nx; ny = -ny }
-      const lean = (l.t - 0.5) * 1.3 + l.j
-      let dx = nx * Math.cos(lean) - ny * Math.sin(lean), dy = nx * Math.sin(lean) + ny * Math.cos(lean)
-      dy *= flip
-      const prof = Math.pow(Math.sin(Math.min(1, l.t * 1.1) * Math.PI * 0.5), 0.7) * (1 - Math.max(0, l.t - 0.86) * 2.4)
-      const L = S.a * 0.2 * (0.35 + 0.65 * prof) * l.g
-      const mx = p.x + dx * L * 0.55, my = p.y + dy * L * 0.55
-      const side = l.t < 0.5 ? -1 : 1
-      const ex = mx + (dx + side * 0.25) * L * 0.5, ey = my + (dy - 0.3 * flip) * L * 0.5
-      l.el.setAttribute('d', `M${p.x.toFixed(1)} ${p.y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`)
-    }
-  }
-  draw()
-  gsap.ticker.add(draw)
-
-  const letters = $$('.hero__title .line > span')
-  gsap.set(letters, { yPercent: 110 })
-  gsap.set('.reveal', { opacity: 0, y: 24 })
-  gsap.set('.topbar', { yPercent: -120 })
-
-  const count = { n: 0 }, out = $('#loaderCount')
-  const order = lashes.map((_, i) => i).sort((a, b) => Math.sin(a * 7.13) - Math.sin(b * 7.13)) // not in a row: like a real set
-  const tl = gsap.timeline({ onComplete: () => { gsap.ticker.remove(draw); $('#loader').remove(); lenis.start(); navAuto() } })
-  tl.from('#loaderLid', { opacity: 0, duration: 0.6, ease: 'power2.out' })
-    .from('.loader__count, .loader__brand', { opacity: 0, y: 16, duration: 0.6, ease: 'power2.out' }, 0)
-    .to(count, {
-      n: N, duration: calm ? 0.3 : 2.2, ease: 'power1.inOut',
-      onUpdate: () => {
-        const k = Math.round(count.n)
-        out.textContent = k
-        for (let i = 0; i < k; i++) { const l = lashes[order[i]]; if (!l.on) { l.on = 1; gsap.to(l, { g: 1, duration: 0.45, ease: 'back.out(2)' }) } }
-      },
-    }, 0.3)
-    .addLabel('open', '+=0.25')
-    .to('.loader__count, .loader__brand', { opacity: 0, y: -16, duration: 0.45, ease: 'power2.in' }, 'open')
-    // the lid lifts : the lashes flip up and the hero shows through
-    .to(S, { up: () => S.a * 0.5, low: () => S.a * 0.32, duration: 0.9, ease: 'power3.inOut' }, 'open')
-    .to(hero.uniforms.uReveal, { value: 1, duration: 1.6, ease: 'power2.out' }, 'open+=0.2')
-    // then the eye opens past the edges of the screen
-    .to(S, { a: () => Math.max(innerWidth, innerHeight) * 1.5, up: () => innerHeight * 1.4, low: () => innerHeight * 1.3, duration: 1.25, ease: 'expo.in' }, 'open+=0.95')
-    .to('#loaderLid, #loaderLashes', { opacity: 0, duration: 0.5 }, 'open+=1.6')
-    .addLabel('in', 'open+=1.7')
-    .to(letters, { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: 0.09 }, 'in')
-    .to('.reveal', { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }, 'in+=0.3')
-    .to('.topbar', { yPercent: 0, duration: 1.1, ease: 'expo.out' }, 'in+=0.2')
-}
-
-/* ---------- top bar : tucks away going down, back going up ---------- */
+/* ---------- nav : tucks away going down, comes back going up ---------- */
+const nav = $('#nav')
 function navAuto() {
-  let hidden = false, lastY = scrollY
-  const set = (h) => { if (h === hidden) return; hidden = h; gsap.to('.topbar', { yPercent: h ? -120 : 0, duration: 0.6, ease: 'power3.out' }) }
-  const check = () => {
-    const y = scrollY, dy = y - lastY
-    $('.topbar').classList.toggle('is-over', y > innerHeight * 0.6)
-    if (document.documentElement.classList.contains('menu-open')) return
-    if (Math.abs(dy) > 6) { set(dy > 0 && y > innerHeight * 0.5); lastY = y }
-  }
-  lenis.on('scroll', check)
+  ScrollTrigger.create({
+    start: 0, end: 'max',
+    onUpdate: (s) => {
+      if (menuOpen) return
+      const hide = s.direction > 0 && s.scroll() > innerHeight * 0.5
+      gsap.to(nav, { yPercent: hide ? -120 : 0, duration: 0.6, ease: 'power3.out', overwrite: true })
+    },
+  })
 }
 
-/* ---------- menu : opens like an eye ---------- */
+/* ---------- mobile menu : a curtain drops from the top ---------- */
 const menu = $('#menu'), burger = $('#burger')
-let menuTl
+let menuOpen = false
 function openMenu() {
-  document.documentElement.classList.add('menu-open')
-  burger.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-hidden', 'false')
+  menuOpen = true
   lenis.stop()
-  menuTl?.kill()
-  menuTl = gsap.timeline()
-    .set(menu, { visibility: 'visible' })
-    .fromTo(menu, { clipPath: 'ellipse(80% 0% at 50% 50%)' }, { clipPath: 'ellipse(120% 80% at 50% 50%)', duration: 0.9, ease: 'expo.inOut' })
-    .from($$('nav a, .pill', menu), { y: 40, opacity: 0, stagger: 0.05, duration: 0.8, ease: 'expo.out' }, 0.35)
+  nav.classList.add('is-open')
+  gsap.to(nav, { yPercent: 0, duration: 0.4, ease: 'power3.out', overwrite: true })
+  burger.setAttribute('aria-expanded', 'true')
+  menu.setAttribute('aria-hidden', 'false')
+  gsap.set(menu, { visibility: 'visible' })
+  gsap.fromTo(menu, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'expo.inOut' })
+  gsap.fromTo('.menu a', { yPercent: 110 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.06, delay: 0.35 })
 }
 function closeMenu() {
-  if (!document.documentElement.classList.contains('menu-open')) return
-  document.documentElement.classList.remove('menu-open')
-  burger.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-hidden', 'true')
+  menuOpen = false
+  nav.classList.remove('is-open')
+  burger.setAttribute('aria-expanded', 'false')
+  menu.setAttribute('aria-hidden', 'true')
   lenis.start()
-  menuTl?.kill()
-  menuTl = gsap.timeline()
-    .to(menu, { clipPath: 'ellipse(80% 0% at 50% 50%)', duration: 0.6, ease: 'expo.in' })
-    .set(menu, { visibility: 'hidden' })
+  return gsap.to(menu, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'expo.inOut', onComplete: () => gsap.set(menu, { visibility: 'hidden' }) }).then()
 }
-burger.addEventListener('click', () => (document.documentElement.classList.contains('menu-open') ? closeMenu() : openMenu()))
-addEventListener('keydown', (e) => e.key === 'Escape' && closeMenu())
+burger.addEventListener('click', () => (menuOpen ? closeMenu() : openMenu()))
 
-/* ---------- hero : the text drifts out as the page goes up ---------- */
-gsap.to('.hero__inner', { yPercent: 25, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '20% top', end: 'bottom top', scrub: true } })
-gsap.to('.hero__corner, .hero__hint', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '40% top', scrub: true } })
-if (!fine) $('#heroHint').textContent = 'Touchez l’écran'
-
-/* ---------- marquee, speeds up with the scroll ---------- */
+/* ---------- loader : the count rises, then the curtain lifts onto the film ---------- */
+const video = $('#heroVideo')
 {
-  const track = $('#stripTrack')
-  track.innerHTML += track.innerHTML + track.innerHTML
-  let x = 0
-  gsap.ticker.add(() => {
-    const third = track.scrollWidth / 3
-    x -= 0.7 + Math.abs(lenis.velocity) * 0.3
-    if (-x >= third) x += third
-    gsap.set(track, { x })
+  const count = $('#loaderCount'), bar = $('#loaderBar')
+  const poster = new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = '/media/hero_poster.jpg' })
+  const ready = Promise.all([document.fonts.ready, poster, new Promise((r) => setTimeout(r, 1700))])
+  const n = { v: 0 }
+  gsap.set('.hero__title .line > span', { yPercent: 115 })
+  gsap.set('.hero .reveal', { y: 24, opacity: 0 })
+  gsap.set('.hero .float', { opacity: 0, y: 90 })
+  gsap.to('.loader__logo', { opacity: 1, duration: 1.2, ease: 'power2.out', delay: 0.15 })
+  const climb = gsap.to(n, { v: 92, duration: 1.7, ease: 'power2.inOut', onUpdate: () => { count.textContent = Math.round(n.v); gsap.set(bar, { scaleX: n.v / 100 }) } })
+  ready.then(() => {
+    climb.kill()
+    gsap.to(n, {
+      v: 100, duration: 0.45, ease: 'power2.out',
+      onUpdate: () => { count.textContent = Math.round(n.v); gsap.set(bar, { scaleX: n.v / 100 }) },
+      onComplete: lift,
+    })
   })
+  function lift() {
+    video.play().catch(() => {})
+    const tl = gsap.timeline({ defaults: { ease: 'expo.inOut' } })
+    tl.to('.loader__logo, .loader__top, .loader__foot', { opacity: 0, y: -30, duration: 0.6, ease: 'power2.in', stagger: 0.04 })
+      .to('#loader', { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.3 }, 0.35)
+      .fromTo('.hero__media', { scale: 1.25 }, { scale: 1, duration: 2.2, ease: 'expo.out' }, 0.5)
+      .to('.hero__title .line > span', { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: 0.1 }, 1.05)
+      .to('.hero .float', { opacity: 1, y: 0, duration: 1.8, ease: 'expo.out', stagger: 0.12 }, 1.0)
+      .to('.hero .reveal', { y: 0, opacity: 1, duration: 1.2, ease: 'expo.out', stagger: 0.08 }, 1.3)
+      .add(() => { $('#loader').remove(); lenis.start(); navAuto() }, 1.7)
+    gsap.from(nav, { yPercent: -120, duration: 1.2, ease: 'expo.out', delay: 1.2 })
+  }
 }
+// the film only plays while it can be seen
+new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause())).observe($('#hero'))
 
-/* ---------- manifesto ---------- */
+/* ---------- hero : the tools follow the pointer, everything drifts out on scroll ---------- */
 {
-  const el = $('#manifestoText')
-  el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w} </span>`).join('')
-  gsap.to($$('.w', el), { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: 0.6 } })
-  $$('[data-count]').forEach((n) => {
-    const end = +n.dataset.count, o = { v: 0 }
-    ScrollTrigger.create({ trigger: n, start: 'top 90%', once: true, onEnter: () => gsap.to(o, { v: end, duration: 2.4, ease: 'power3.out', onUpdate: () => (n.textContent = Math.round(o.v).toLocaleString('fr-FR')) }) })
-  })
+  const floats = $$('.hero .float')
+  if (fine) {
+    const movers = floats.map((f) => ({ d: +f.dataset.depth, x: gsap.quickTo(f, 'x', { duration: 1.4, ease: 'power3' }), y: gsap.quickTo(f, 'y', { duration: 1.4, ease: 'power3' }) }))
+    $('#hero').addEventListener('pointermove', (e) => {
+      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5
+      movers.forEach((m) => { m.x(nx * 60 * m.d); m.y(ny * 40 * m.d) })
+    })
+  }
+  const st = { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
+  gsap.to('.hero__media', { yPercent: 18, ease: 'none', scrollTrigger: st })
+  gsap.to('.hero__inner', { yPercent: -14, opacity: 0.2, ease: 'none', scrollTrigger: st })
+  floats.forEach((f) => gsap.to(f, { yPercent: -60 * +f.dataset.depth, rotate: '+=12', ease: 'none', scrollTrigger: st }))
 }
 
-/* ---------- headings : the lines rise ---------- */
-$$('h2').forEach((h) => {
-  const lines = $$('.line > span', h)
-  if (!lines.length) return
-  gsap.from(lines, { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: h, start: 'top 85%' } })
+/* ---------- satin seams : the ribbon crosses the border between two sections ---------- */
+$$('.seam img').forEach((img) => {
+  const s = +img.dataset.speed, d = +img.dataset.drift
+  // the wrapper moves, so the image keeps its own CSS offset, tilt and flip
+  gsap.fromTo(img.parentElement, { y: 180 * s, x: -d }, { y: -180 * s, x: d, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } })
 })
+
+/* ---------- headings : the lines rise, text fades up ---------- */
+$$('h2').forEach((h) => {
+  const spans = $$('.line > span', h)
+  if (!spans.length) return
+  gsap.from(spans, { yPercent: 115, duration: 1.3, ease: 'expo.out', stagger: 0.09, scrollTrigger: { trigger: h, start: 'top 86%' } })
+})
+$$('.reveal').forEach((el) => {
+  if (el.closest('.hero')) return
+  gsap.from(el, { y: 28, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } })
+})
+
+/* ---------- manifesto : the words light up as you read, the figures count ---------- */
+{
+  const p = $('#manifestoText')
+  p.innerHTML = p.textContent.split(' ').map((w) => `<span class="w">${w} </span>`).join('')
+  gsap.to($$('.w', p), { opacity: 1, stagger: 0.08, ease: 'none', scrollTrigger: { trigger: p, start: 'top 78%', end: 'bottom 45%', scrub: true } })
+  $$('.stat b').forEach((b) => {
+    const to = +b.dataset.count, dec = +(b.dataset.dec || 0), suf = b.dataset.suffix || ''
+    const o = { v: 0 }
+    gsap.to(o, {
+      v: to, duration: 2.2, ease: 'power3.out',
+      onUpdate: () => { b.textContent = o.v.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf },
+      scrollTrigger: { trigger: b, start: 'top 88%' },
+    })
+  })
+  gsap.from('.stat', { y: 40, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: '.stats', start: 'top 88%' } })
+}
 
 /* ---------- le geste : the clip, frame by frame, driven by the scroll ---------- */
 {
@@ -240,19 +203,18 @@ $$('h2').forEach((h) => {
     img.onload = () => { if (Math.abs(i - want) < 3) paint(true) }
     frames[i] = img
   }
-  // start loading once the page is up, in a spread order so any position has a near frame
+  // load in a spread order, so any scroll position has a frame close by
   const queue = []
-  for (let step = 32; step >= 1; step = step >> 1) for (let i = 0; i < N; i += step) if (!queue.includes(i)) queue.push(i)
-  addEventListener('load', () => queue.forEach((i, k) => setTimeout(() => load(i), k * 12)))
+  for (let step = 32; step >= 1; step >>= 1) for (let i = 0; i < N; i += step) if (!queue.includes(i)) queue.push(i)
+  addEventListener('load', () => queue.forEach((i, k) => setTimeout(() => load(i), 400 + k * 14)))
   const size = () => {
     const d = Math.min(devicePixelRatio, 2)
-    canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d
+    canvas.width = canvas.clientWidth * d
+    canvas.height = canvas.clientHeight * d
     paint(true)
   }
   function nearest(i) {
-    for (let r = 0; r < N; r++) {
-      for (const j of [i - r, i + r]) if (frames[j]?.complete && frames[j].naturalWidth) return frames[j]
-    }
+    for (let r = 0; r < N; r++) for (const j of [i - r, i + r]) if (frames[j]?.complete && frames[j].naturalWidth) return frames[j]
     return null
   }
   function paint(force) {
@@ -262,13 +224,12 @@ $$('h2').forEach((h) => {
     shown = want
     const cw = canvas.width, ch = canvas.height, iw = img.naturalWidth, ih = img.naturalHeight
     const s = Math.max(cw / iw, ch / ih)
-    // on phones, keep the tweezers and the lash in frame
-    const fx = small() ? 0.48 : 0.5
-    ctx.drawImage(img, (cw - iw * s) * fx, (ch - ih * s) / 2, iw * s, ih * s)
+    ctx.drawImage(img, (cw - iw * s) * (small() ? 0.46 : 0.5), (ch - ih * s) / 2, iw * s, ih * s)
   }
+  load(0)
   size()
   addEventListener('resize', size)
-  const steps = $$('#gesteSteps li'), prog = $('#gesteProg')
+  const caps = $$('#gesteCaps .cap'), prog = $('#gesteProg')
   let active = -1
   ScrollTrigger.create({
     trigger: '.geste', start: 'top top', end: 'bottom bottom', scrub: true,
@@ -279,210 +240,204 @@ $$('h2').forEach((h) => {
       load(want)
       paint()
       gsap.set(prog, { scaleX: p })
-      const k = Math.min(2, Math.floor(p * 3))
+      const k = Math.min(caps.length - 1, Math.floor(p * caps.length))
       if (k !== active) {
-        if (steps[active]) gsap.to(steps[active], { opacity: 0, y: -20, duration: 0.4, ease: 'power2.in', overwrite: true })
-        gsap.fromTo(steps[k], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out', delay: 0.15, overwrite: true })
+        if (caps[active]) gsap.to(caps[active], { opacity: 0, y: -30, duration: 0.45, ease: 'power2.in', overwrite: true })
+        gsap.fromTo(caps[k], { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', delay: 0.2, overwrite: true })
         active = k
       }
     },
   })
-  gsap.fromTo('#gesteCanvas', { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.geste', start: 'top bottom', end: 'top top', scrub: true } })
+  gsap.fromTo(canvas, { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.geste', start: 'top bottom', end: 'top top', scrub: true } })
 }
 
-/* ---------- essayer un regard ---------- */
+/* ---------- la carte : the real prices, a picture follows the pointer ---------- */
 {
-  const why = {
-    naturel: 'Une extension posée sur chaque cil naturel. Votre regard, en plus net et plus long.',
-    mixte: 'Des cils simples et de petits éventails mélangés : plus de densité, un effet qui reste naturel.',
-    volume: 'De fins éventails de plusieurs cils posés sur chaque cil naturel : un regard dense, doux, fourni.',
-    mega: 'Des éventails encore plus fournis, pour un regard noir et intense, très habillé.',
-    wispy: 'Des pointes plus longues dispersées dans un volume : l’effet texturé, « mouillé », façon Kim K.',
-    rehaussement: 'Sans extension : vos propres cils sont recourbés depuis la racine et teintés.',
+  const M = '/media/'
+  const CARTE = {
+    cils: [
+      ['Extensions naturelles', '', '1h30', 55, 'naturel'],
+      ['Pose mixte', '', '1h30', 75, 'hero_eye'],
+      ['Volume russe', '', '1h30', 90, 'geste'],
+      ['Mega volume russe', '', '2h', 100, 'wispy'],
+      ['Wispy / Kim K', '', '2h', 110, 'wispy'],
+      ['Rehaussement de cils', '', '1h', 55, 'naturel'],
+      ['Remplissage', 'Cil à cil ou mixte, moins de 3 semaines', '1h – 1h30', 50, 'hero_eye'],
+      ['Dépose', '', '30 min', 10, 'geste'],
+    ],
+    sourcils: [
+      ['Brow lift', '', '1h', 50, 'browlift'],
+      ['Épilation pince + teinture', '', '30 min', 25, 'browlift'],
+      ['Teinture sourcils', '', '30 min', 15, 'browlift'],
+      ['Épilation à la pince', '', '30 min', 10, 'browlift'],
+    ],
+    semi: [
+      ['Microblading', '', '2h', 220, 'microblading'],
+      ['Microshading', '', '2h', 250, 'microblading'],
+      ['Eye-liner', '', '2h', 170, 'hero_eye'],
+      ['Ras de cils', '', '1h30', 150, 'hero_eye'],
+      ['Cover ancien tracé', '', '2h30', 300, 'microblading'],
+    ],
   }
-  const buttons = $$('#styles button'), name = $('#eyeName'), whyEl = $('#styleWhy'), label = $('#styleCtaLabel')
-  const select = (b, animate) => {
-    buttons.forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on) })
-    const key = b.dataset.style
-    eye.set(key)
-    const apply = () => {
-      name.textContent = b.querySelector('span').textContent
-      whyEl.textContent = why[key]
-      label.textContent = `Réserver ce regard · ${b.querySelector('b').textContent}`
-    }
-    if (!animate) return apply()
-    gsap.timeline()
-      .to([name, whyEl], { y: -10, opacity: 0, duration: 0.2, ease: 'power2.in' })
-      .add(apply)
-      .to([name, whyEl], { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out', stagger: 0.05 })
+  const list = $('#list'), tabs = $$('#tabs button'), ink = $('#tabsInk')
+  const render = (cat) => {
+    list.innerHTML = CARTE[cat].map(([name, note, dur, price, img], i) =>
+      `<li data-img="${M}${img}.jpg"><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${name}${note ? `<small>${note}</small>` : ''}</h3><span class="d">${dur}</span><b>${price} €</b></li>`).join('')
+    bindRows()
   }
-  buttons.forEach((b) => b.addEventListener('click', () => select(b, true)))
-  select($('#styles .on'), false)
-  gsap.from('#styles > *', { x: 40, opacity: 0, stagger: 0.05, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '#styles', start: 'top 80%' } })
+  const moveInk = (b, now) => gsap.to(ink, { x: b.offsetLeft, width: b.offsetWidth, duration: now ? 0 : 0.8, ease: 'expo.inOut' })
+  let busy = false
+  tabs.forEach((b) => b.addEventListener('click', () => {
+    if (b.classList.contains('on') || busy) return
+    busy = true
+    tabs.forEach((t) => { t.classList.toggle('on', t === b); t.setAttribute('aria-selected', t === b) })
+    moveInk(b)
+    gsap.to($$('li', list), {
+      y: -16, opacity: 0, duration: 0.35, ease: 'power2.in', stagger: 0.025,
+      onComplete: () => {
+        render(b.dataset.cat)
+        gsap.from($$('li', list), { y: 34, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.05, onComplete: () => { busy = false } })
+      },
+    })
+  }))
+  render('cils')
+  // keep the page from jumping when a shorter category is shown
+  const hold = () => { list.style.minHeight = ''; if (!small()) list.style.minHeight = list.offsetHeight + 'px' }
+  document.fonts.ready.then(() => { hold(); moveInk(tabs[0], true) })
+  addEventListener('resize', () => moveInk($('#tabs .on'), true))
+  ScrollTrigger.create({ trigger: list, start: 'top 85%', once: true, onEnter: () => gsap.from($$('li', list), { y: 34, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.05 }) })
+
+  // preview : two images take turns, each one wipes in from the bottom
+  const prev = $('#preview'), imgs = $$('img', prev)
+  let turn = 0, current = ''
+  const px = gsap.quickTo(prev, 'x', { duration: 0.7, ease: 'power3' })
+  const py = gsap.quickTo(prev, 'y', { duration: 0.7, ease: 'power3' })
+  const pr = gsap.quickTo(prev, 'rotation', { duration: 0.9, ease: 'power3' })
+  let lastX = 0
+  function bindRows() {
+    if (!fine) return
+    $$('li', list).forEach((li) => li.addEventListener('pointerenter', () => {
+      if (li.dataset.img === current) return
+      current = li.dataset.img
+      turn ^= 1
+      const img = imgs[turn]
+      img.src = current
+      gsap.set(img, { zIndex: 2 }); gsap.set(imgs[turn ^ 1], { zIndex: 1 })
+      gsap.fromTo(img, { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.2 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 0.8, ease: 'expo.out' })
+    }))
+  }
+  if (fine) {
+    list.addEventListener('pointerenter', () => { gsap.to(prev, { opacity: 1, scale: 1, duration: 0.5, ease: 'power3.out' }); cur.classList.add('is-off') })
+    list.addEventListener('pointerleave', () => { gsap.to(prev, { opacity: 0, scale: 0.9, duration: 0.4 }); cur.classList.remove('is-off'); current = '' })
+    list.addEventListener('pointermove', (e) => {
+      px(e.clientX - prev.offsetWidth * 0.5)
+      py(e.clientY - prev.offsetHeight * 0.55)
+      pr(gsap.utils.clamp(-8, 8, (e.clientX - lastX) * 0.6))
+      lastX = e.clientX
+    })
+  }
+  gsap.to('.float--goupillon', { yPercent: -120, rotate: 46, ease: 'none', scrollTrigger: { trigger: '.carte', start: 'top bottom', end: 'bottom top', scrub: true } })
 }
 
-/* ---------- sourcils ---------- */
+/* ---------- le détail : the tools float at their own depth, a tap makes them jump ---------- */
 {
-  const why = {
-    lift: 'Brow lift · 1h · 50 €. Les poils sont redressés et fixés vers le haut : un sourcil plus fourni et discipliné, sans aucun tracé.',
-    blading: 'Microblading · 2h · 220 €. Des traits fins comme des poils, tracés un à un au stylet, dans le sens de la pousse.',
-    shading: 'Microshading · 2h · 250 €. Une multitude de points, légers à la tête, plus denses vers la queue : l’effet d’un sourcil poudré.',
-  }
-  const chips = $$('#browChips button'), whyEl = $('#browWhy')
-  const pick = (b) => {
-    chips.forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on) })
-    brow.draw(b.dataset.mode)
-    gsap.fromTo(whyEl, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out' })
-    whyEl.textContent = why[b.dataset.mode]
-  }
-  chips.forEach((b) => b.addEventListener('click', () => pick(b)))
-  whyEl.textContent = why.blading
-  ScrollTrigger.create({ trigger: '#browSvg', start: 'top 75%', once: true, onEnter: () => brow.draw('blading') })
-  $$('.brows__photo').forEach((f, i) => {
-    gsap.fromTo(f, { clipPath: 'inset(100% 0 0 0 round 999px 999px 18px 18px)' }, { clipPath: 'inset(0% 0 0 0 round 999px 999px 18px 18px)', duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: f, start: 'top 85%' }, delay: i * 0.1 })
-    gsap.to($('img', f), { scale: 1, yPercent: -6, ease: 'none', scrollTrigger: { trigger: f, start: 'top bottom', end: 'bottom top', scrub: true } })
-  })
-}
-
-/* ---------- tarifs ---------- */
-$$('.pcol').forEach((c) =>
-  gsap.from($$('h3, li', c), { y: 30, opacity: 0, stagger: 0.04, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: c, start: 'top 82%' } })
-)
-
-/* ---------- studio : the neon comes on ---------- */
-{
-  gsap.fromTo('.studio__img img', { scale: 1.2, yPercent: -8 }, { scale: 1, yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.studio', start: 'top bottom', end: 'bottom top', scrub: true } })
-  const parts = $$('#neon span')
-  const flick = (el, d) => {
-    const tl = gsap.timeline({ delay: d })
-    const seq = [0.06, 0.05, 0.12, 0.04, 0.25, 0.05, 0.08]
-    seq.forEach((t, i) => tl.call(() => el.classList.toggle('on', i % 2 === 0)).to({}, { duration: t }))
-    tl.call(() => el.classList.add('on'))
-    return tl
-  }
-  ScrollTrigger.create({ trigger: '.studio', start: 'top 45%', once: true, onEnter: () => parts.forEach((p, i) => flick(p, i * 0.5)) })
-  // now and then the tube hesitates, as real ones do
-  gsap.delayedCall(9, function stutter() {
-    const p = parts[Math.floor(Math.random() * parts.length)]
-    if (p.classList.contains('on')) flick(p, 0)
-    gsap.delayedCall(6 + Math.random() * 8, stutter)
-  })
-  gsap.from('.studio__txt > *', { y: 50, opacity: 0, stagger: 0.1, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.studio__txt', start: 'top 80%' } })
-}
-
-/* ---------- ring : the gallery turns like a ring light ---------- */
-{
-  const figs = $$('#ringWheel figure'), n = figs.length, pin = $('.ring__pin')
-  let R = 300, rot = 0, spin = 0
-  const size = () => {
-    R = Math.min(innerWidth, innerHeight) * (small() ? 0.62 : 0.4)
-    figs.forEach((f) => f.style.setProperty('--w', R * (small() ? 0.36 : 0.36) + 'px'))
-  }
-  size()
-  addEventListener('resize', size)
-  let p = 0, visible = false
-  ScrollTrigger.create({
-    trigger: '.ring', start: 'top bottom', end: 'bottom top',
-    onToggle: (s) => (visible = s.isActive),
-    onUpdate: (s) => (p = s.progress),
-  })
-  ScrollTrigger.create({ trigger: '.ring', start: 'top top', end: 'bottom bottom', onToggle: (s) => {
-    if (!s.isActive) return gsap.to(pin, { '--ringOn': 0.25, duration: 0.8, ease: 'power2.out', overwrite: true })
-    // the lamp is switched on: it stutters, then holds
-    gsap.timeline({ overwrite: true }).set(pin, { '--ringOn': 1 }).to({}, { duration: 0.07 }).set(pin, { '--ringOn': 0.3 }).to({}, { duration: 0.1 }).set(pin, { '--ringOn': 1 })
-  } })
-  gsap.set(pin, { '--ringOn': 0.25 })
-  gsap.ticker.add(() => {
-    if (!visible) return
-    spin += (lenis.velocity * 0.0012 - spin) * 0.08
-    rot += spin
-    const base = p * Math.PI * 1.6 + rot
-    figs.forEach((f, i) => {
-      const a = base + (i / n) * Math.PI * 2
-      const x = Math.cos(a) * R, y = Math.sin(a) * R
-      gsap.set(f, { x, y, rotation: Math.cos(a) * 14, scale: 0.86 + 0.14 * Math.cos(a + Math.PI / 2) })
+  $$('.tool').forEach((t) => {
+    const s = +t.dataset.speed
+    gsap.fromTo(t, { y: 220 * s }, { y: -220 * s, ease: 'none', scrollTrigger: { trigger: '.detail', start: 'top bottom', end: 'bottom top', scrub: true } })
+    const img = $('img', t)
+    if (!img.dataset.cursor) return
+    img.addEventListener('click', () => {
+      if (gsap.isTweening(img)) return
+      gsap.timeline()
+        .to(img, { y: -140, rotation: '+=' + (Math.random() > 0.5 ? 200 : -200), duration: 0.5, ease: 'power2.out' })
+        .to(img, { y: 0, duration: 0.8, ease: 'bounce.out' })
+        .set(img, { rotation: 0 })
     })
   })
-  gsap.from('.ring__mid > *', { y: 40, opacity: 0, stagger: 0.1, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.ring', start: 'top 40%' } })
+  gsap.fromTo('.detail__glow', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.detail', start: 'top bottom', end: 'center center', scrub: true } })
+}
+
+/* ---------- studio : the picture drifts inside its frame ---------- */
+gsap.fromTo('.studio__img img', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.studio', start: 'top bottom', end: 'bottom top', scrub: true } })
+gsap.fromTo('.studio__img', { clipPath: 'inset(12% 8% 12% 8%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: '.studio', start: 'top bottom', end: 'top 25%', scrub: true } })
+
+/* ---------- galerie : the strip slides sideways as the page goes down ---------- */
+{
+  const track = $('#galleryTrack')
+  gsap.to(track, {
+    x: () => -(track.scrollWidth - innerWidth + parseFloat(getComputedStyle(track).paddingLeft)),
+    ease: 'none',
+    scrollTrigger: { trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
+  })
 }
 
 /* ---------- académie ---------- */
-const passX = innerWidth < 700 ? 32 : 80
-gsap.from('.pass', { x: (i) => (i % 2 ? passX : -passX), opacity: 0, rotation: (i) => (i % 2 ? 2 : -2), stagger: 0.12, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: '#passes', start: 'top 80%' } })
-gsap.fromTo('.academy__img img', { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.academy', start: 'top bottom', end: 'bottom top', scrub: true } })
+gsap.fromTo('.academy__img', { clipPath: 'inset(16% 12% 16% 12%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: '.academy__img', start: 'top bottom', end: 'top 30%', scrub: true } })
+gsap.fromTo('.academy__img img', { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.academy__img', start: 'top bottom', end: 'bottom top', scrub: true } })
+gsap.from('.sessions li', { y: 30, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.09, scrollTrigger: { trigger: '.sessions', start: 'top 85%' } })
 
-/* ---------- boutique ---------- */
-gsap.fromTo('.shop__img', { clipPath: 'inset(20% 12% 20% 12% round 999px 999px 20px 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 999px 999px 20px 20px)', ease: 'none', scrollTrigger: { trigger: '.shop', start: 'top 90%', end: 'top 25%', scrub: 0.6 } })
-gsap.to('.shop__img img', { scale: 1, ease: 'none', scrollTrigger: { trigger: '.shop', start: 'top bottom', end: 'bottom top', scrub: true } })
-gsap.from('.shop__txt > *', { y: 40, opacity: 0, stagger: 0.08, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.shop__txt', start: 'top 80%' } })
-
-/* ---------- avis : the five stars light up like neon ---------- */
+/* ---------- avis : one at a time, word by word ---------- */
 {
-  const stars = $$('.stars i')
-  ScrollTrigger.create({
-    trigger: '.reviews', start: 'top 65%', once: true,
-    onEnter: () => stars.forEach((s, i) => gsap.timeline({ delay: 0.2 + i * 0.18 })
-      .call(() => s.classList.add('on')).to({}, { duration: 0.06 }).call(() => s.classList.remove('on')).to({}, { duration: 0.08 }).call(() => s.classList.add('on'))),
-  })
-  gsap.from('.reviews blockquote', { y: 60, opacity: 0, stagger: 0.15, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: '.reviews__track', start: 'top 80%' } })
-}
-gsap.from('.contact__cols > div', { y: 40, opacity: 0, stagger: 0.1, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.contact__cols', start: 'top 85%' } })
-
-/* ---------- footer : the lid closes over the page, the name lights up ---------- */
-{
-  const g = $('#footerLashes')
-  // lashes hanging from the edge of the lid (Q 720 120 between y=40 at both ends)
-  let d = ''
-  for (let i = 0; i < 110; i++) {
-    const t = 0.02 + (i / 109) * 0.96
-    const x = (1 - t) ** 2 * 1440 + 2 * (1 - t) * t * 720, y = (1 - t) ** 2 * 40 + 2 * (1 - t) * t * 120 + t * t * 40
-    const side = x < 720 ? -1 : 1
-    const L = 14 + 20 * Math.sin(t * Math.PI) + (i % 5) * 1.5
-    d += `M${x.toFixed(1)} ${(y - 2).toFixed(1)}q${(side * L * 0.15).toFixed(1)} ${(L * 0.6).toFixed(1)} ${(side * L * 0.55).toFixed(1)} ${L.toFixed(1)}`
+  const quotes = $$('.quote'), dots = $$('#quotesNav button')
+  quotes.forEach((q) => { const b = $('blockquote', q); b.innerHTML = b.textContent.split(' ').map((w) => `<span class="w">${w} </span>`).join('') })
+  let at = 0, timer
+  const show = (i) => {
+    if (i === at) return
+    const from = quotes[at], to = quotes[i]
+    gsap.to($$('.w, figcaption', from), { y: -20, opacity: 0, duration: 0.4, stagger: 0.008, ease: 'power2.in', onComplete: () => from.classList.remove('on') })
+    to.classList.add('on')
+    gsap.fromTo($$('.w, figcaption', to), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.018, ease: 'expo.out', delay: 0.4 })
+    dots.forEach((d, k) => d.classList.toggle('on', k === i))
+    at = i
   }
-  const p = document.createElementNS(NS, 'path')
-  p.setAttribute('d', d)
-  g.appendChild(p)
+  const loop = () => { clearInterval(timer); timer = setInterval(() => show((at + 1) % quotes.length), 7000) }
+  dots.forEach((d, k) => d.addEventListener('click', () => { show(k); loop() }))
+  ScrollTrigger.create({ trigger: '.reviews', start: 'top 70%', end: 'bottom 20%', onToggle: (s) => (s.isActive ? loop() : clearInterval(timer)) })
+  gsap.from($$('.w, figcaption', quotes[0]), { y: 30, opacity: 0, duration: 1, stagger: 0.018, ease: 'expo.out', scrollTrigger: { trigger: '.quotes', start: 'top 80%' } })
+}
 
-  const word = $('#footerWord')
-  word.innerHTML = 'LH PURPLE'.split('').map((c) => `<span>${c}</span>`).join('')
+/* ---------- footer : revealed under the page, the name rises letter by letter ---------- */
+{
+  const footer = $('#footer'), word = $('#footerWord')
+  word.innerHTML = 'LH PURPLE'.split('').map((c) => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('')
   const fit = () => {
     word.style.fontSize = '100px'
-    const w = word.scrollWidth
-    word.style.fontSize = Math.min((97 * (word.clientWidth || innerWidth * 0.9)) / Math.max(1, w), innerHeight * 0.4) + 'px'
+    const w = [...word.children].reduce((a, s) => a + s.offsetWidth, 0)
+    word.style.fontSize = Math.min((100 * word.clientWidth) / Math.max(1, w) * 0.98, innerHeight * 0.42) + 'px'
   }
   document.fonts.ready.then(fit)
   addEventListener('resize', fit)
-  const ls = $$('span', word).filter((s) => s.textContent.trim())
-  ScrollTrigger.create({
-    trigger: '#footerSpacer', start: 'top 70%', end: 'bottom bottom', scrub: true,
-    onUpdate: (s) => ls.forEach((l, i) => l.classList.toggle('on', s.progress > 0.15 + (i / ls.length) * 0.7)),
-  })
-  gsap.fromTo('#footerLid', { yPercent: -100 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '#footerSpacer', start: 'top bottom', end: 'top 40%', scrub: true } })
+  ScrollTrigger.create({ trigger: '#footerSpacer', start: 'top bottom', onToggle: (s) => footer.classList.toggle('is-on', s.isActive) })
+  gsap.from($$('span', word), { yPercent: 100, ease: 'none', stagger: 0.06, scrollTrigger: { trigger: '#footerSpacer', start: 'top 60%', end: 'bottom bottom', scrub: true } })
+  gsap.from('.footer__cols > *', { y: 50, opacity: 0, ease: 'none', stagger: 0.05, scrollTrigger: { trigger: '#footerSpacer', start: 'top bottom', end: 'top 30%', scrub: true } })
 }
 
-/* ---------- the light of each section ----------
-   Every section declares its tone; as the next one rises, the whole page
-   blends toward it: night, lavender, pale lilac, plum, then night again. */
+/* ---------- the page colour : it glides from one section's tone to the next ---------- */
 {
   const tones = [
-    ['.hero', '#0c0710'], ['.strip', '#0c0710'], ['.manifesto', '#140a1b'], ['.geste', '#0c0710'], ['.regards', '#cdb9e9'],
-    ['.brows', '#efe8f5'], ['.prices', '#f5f0f9'], ['.studio', '#1d0f27'], ['.ring', '#0c0710'], ['.academy', '#cdb9e9'],
-    ['.shop', '#e7ddf1'], ['.reviews', '#1b0f24'], ['.contact', '#0c0710'],
+    ['.hero', '#0b0a0c'], ['.manifesto', '#0b0a0c'], ['.geste', '#0b0a0c'], ['.carte', '#f2eef4'], ['.detail', '#0b0a0c'],
+    ['.studio', '#151317'], ['.gallery', '#151317'], ['.academy', '#ece6f1'], ['.reviews', '#0b0a0c'], ['.book', '#0b0a0c'],
   ].map(([s, bg]) => {
     const n = parseInt(bg.slice(1), 16), lum = ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255
-    return { el: $(s), bg, fg: lum > 0.5 ? '#1b0f24' : '#efe8f5' }
+    return { el: $(s), bg, lum, fg: lum > 0.5 ? '#0b0a0c' : '#f2eef4' }
   })
+  const MID = '#4a3566'
   const root = document.documentElement
   let last = ''
   const paint = () => {
     const vh = innerHeight
     let i = 0
-    for (let k = 1; k < tones.length; k++) if (tones[k].el.getBoundingClientRect().top < vh * 0.8) i = k
+    for (let k = 1; k < tones.length; k++) if (tones[k].el.getBoundingClientRect().top < vh * 0.75) i = k
     const a = tones[Math.max(0, i - 1)], b = tones[i]
-    const p = i === 0 ? 1 : gsap.utils.clamp(0, 1, (vh * 0.8 - b.el.getBoundingClientRect().top) / (vh * 0.45))
-    const q = gsap.utils.clamp(0, 1, (p - 0.4) / 0.2)
-    const bg = gsap.utils.interpolate(a.bg, b.bg, p), fg = gsap.utils.interpolate(a.fg, b.fg, q)
+    const p = i === 0 ? 1 : gsap.utils.clamp(0, 1, (vh * 0.75 - b.el.getBoundingClientRect().top) / (vh * 0.5))
+    const k = p * p * (3 - 2 * p)
+    // from dark to light (or back) the colour passes through a plum, never through grey
+    const far = Math.abs(a.lum - b.lum) > 0.5
+    const bg = !far ? gsap.utils.interpolate(a.bg, b.bg, k) : k < 0.5 ? gsap.utils.interpolate(a.bg, MID, k * 2) : gsap.utils.interpolate(MID, b.bg, (k - 0.5) * 2)
+    // the text follows the actual brightness of the background, so it always reads
+    const [r, g, b2] = gsap.utils.splitColor(bg)
+    const lumBg = (r * 0.3 + g * 0.59 + b2 * 0.11) / 255
+    const fg = gsap.utils.interpolate('#f2eef4', '#0b0a0c', gsap.utils.clamp(0, 1, (lumBg - 0.4) / 0.2))
     if (bg + fg === last) return
     last = bg + fg
     root.style.setProperty('--bg', bg)
