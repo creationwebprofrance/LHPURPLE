@@ -11,21 +11,19 @@
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
-  <!-- Loader : le compteur monte, puis le rideau se lève sur la vidéo -->
+  <!-- Ouverture : un trait d'eye-liner se tire pendant le chargement, puis l'écran s'ouvre comme une paupière -->
   <div class="loader" id="loader" role="progressbar" aria-label="Chargement">
-    <div class="loader__top"><span>LH Purple</span><span>Jarry, Guadeloupe</span></div>
-    <img class="loader__logo" src="/media/logo.png" alt="" />
-    <div class="loader__foot">
-      <p class="loader__count"><b id="loaderCount">0</b><i>%</i></p>
-      <p class="loader__cap">Studio &amp; académie du regard</p>
+    <div class="loader__lid loader__lid--top"></div>
+    <div class="loader__lid loader__lid--bot"></div>
+    <div class="loader__mid">
+      <p class="loader__brand" id="loaderBrand">LH Purple</p>
+      <i class="loader__line" id="loaderLine"></i>
+      <p class="loader__cap" id="loaderCap">Studio &amp; académie du regard</p>
     </div>
-    <div class="loader__bar"><i id="loaderBar"></i></div>
   </div>
 
-  <div class="cursor" id="cursor"><span id="cursorLabel"></span></div>
-
   <header class="nav" id="nav">
-    <a href="#top" class="nav__logo" aria-label="LH Purple, retour en haut"><img src="/media/logo.png" alt="LH Purple" /></a>
+    <a href="#top" class="nav__logo" aria-label="LH Purple, retour en haut"><img class="nav__logo-light" src="/media/logo.png" alt="LH Purple" /><img class="nav__logo-dark" src="/media/logo-dark.png" alt="" /></a>
     <nav class="nav__links" aria-label="Navigation">
       <a href="#carte">La carte</a>
       <a href="#studio">Le studio</a>
@@ -33,6 +31,7 @@
       <a href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener" class="nav__cta">Réserver</a>
       <button class="nav__burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><i></i><i></i></button>
     </nav>
+    <i class="nav__thread" id="navThread" aria-hidden="true"></i>
   </header>
 
   <div class="menu" id="menu" aria-hidden="true">
@@ -62,7 +61,7 @@
         </h1>
         <div class="hero__foot">
           <p class="reveal">Studio et académie à Jarry, Guadeloupe.<br />Dix ans d'expertise du regard.</p>
-          <a class="btn reveal" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener" data-magnetic><span>Prendre rendez-vous</span><b aria-hidden="true">→</b></a>
+          <a class="btn reveal" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener"><span>Prendre rendez-vous</span><b aria-hidden="true">→</b></a>
         </div>
       </div>
     </section>
@@ -95,12 +94,8 @@
       </div>
     </section>
 
-    <!-- Ruban de satin : il passe du film à la carte, par-dessus la couture -->
-    <div class="seam seam--a" aria-hidden="true"><img src="/media/satin.webp" alt="" data-speed="0.35" data-drift="-60" /></div>
-
-    <!-- LA CARTE : vrais tarifs, aperçu qui suit la souris -->
+    <!-- LA CARTE : vrais tarifs -->
     <section class="carte" id="carte">
-      <img class="float float--goupillon" data-speed="0.25" src="/media/goupillon.webp" alt="" />
       <div class="carte__head">
         <p class="tag reveal">La carte</p>
         <h2><span class="line"><span>Trois savoir-faire,</span></span><span class="line"><span><em>un seul regard.</em></span></span></h2>
@@ -115,27 +110,33 @@
       <ul class="list" id="list" aria-live="polite"></ul>
       <div class="carte__foot">
         <p>Remplissage : au moins 40 à 50 % des extensions encore en place. Les poses réalisées ailleurs ne sont pas remplies. Venir sans maquillage sur les yeux.</p>
-        <a class="btn btn--ink" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener" data-magnetic><span>Réserver en ligne</span><b aria-hidden="true">→</b></a>
+        <a class="btn btn--ink" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener"><span>Réserver en ligne</span><b aria-hidden="true">→</b></a>
       </div>
     </section>
 
-    <div class="seam seam--b" aria-hidden="true"><img src="/media/satin.webp" alt="" data-speed="-0.3" data-drift="80" /></div>
-
-    <!-- LE DÉTAIL : les outils flottent autour du titre -->
+    <!-- LE DÉTAIL : une nature morte des outils, légendée comme une planche -->
     <section class="detail" id="detail">
-      <div class="tool tool--1" data-speed="0.5"><img src="/media/pince.webp" alt="" data-cursor="Hop" /></div>
-      <div class="tool tool--2" data-speed="0.9"><img src="/media/palette.webp" alt="" data-cursor="Hop" /></div>
-      <div class="tool tool--3" data-speed="0.3"><img src="/media/satin.webp" alt="" /></div>
-      <div class="detail__glow" aria-hidden="true"></div>
       <div class="detail__txt">
+        <p class="tag reveal">Le matériel</p>
         <h2><span class="line"><span>Au millimètre</span></span><span class="line"><span><em>près.</em></span></span></h2>
         <p class="reveal">Les produits utilisés à l'institut et en formation sont les mêmes que ceux de la boutique : colles, primers, removers, cils et accessoires.</p>
       </div>
+      <figure class="still" id="still" aria-label="Pince, plateau de cils et goupillon posés sur un ruban de satin">
+        <div class="still__set">
+          <img class="still__satin" src="/media/satin.webp" alt="" />
+          <img class="still__palette" src="/media/palette.webp" alt="" />
+          <img class="still__goupillon" src="/media/goupillon.webp" alt="" />
+          <img class="still__pince" src="/media/pince.webp" alt="" />
+        </div>
+        <figcaption class="note note--pince"><i></i><b><span>01</span>Pince de précision</b></figcaption>
+        <figcaption class="note note--palette"><i></i><b><span>02</span>Plateau de cils</b></figcaption>
+        <figcaption class="note note--goupillon"><i></i><b><span>03</span>Goupillon</b></figcaption>
+      </figure>
     </section>
 
     <!-- LE STUDIO -->
     <section class="studio" id="studio">
-      <div class="studio__img"><img src="/media/studio.jpg" alt="Le fauteuil du studio LH Purple, sous la ring light" data-cursor="Jarry" /></div>
+      <div class="studio__img"><img src="/media/studio.jpg" alt="Le fauteuil du studio LH Purple, sous la ring light" /></div>
       <div class="studio__txt">
         <p class="tag reveal">Le studio</p>
         <h2><span class="line"><span>Un fauteuil,</span></span><span class="line"><span><em>et tout votre temps.</em></span></span></h2>
@@ -147,17 +148,21 @@
       </div>
     </section>
 
-    <!-- GALERIE -->
-    <section class="gallery" aria-label="Réalisations">
-      <div class="gallery__track" id="galleryTrack">
-        <img src="/media/wispy.jpg" alt="Portrait, regard en extensions wispy" />
-        <img src="/media/browlift.jpg" alt="Sourcil après brow lift" />
-        <img src="/media/naturel.jpg" alt="Portrait, extensions naturelles" />
-        <img src="/media/microblading.jpg" alt="Microblading en cours" />
-        <img src="/media/hero_eye.jpg" alt="Gros plan d'un regard en extensions" />
-        <img src="/media/produits.jpg" alt="Cils, pinces et colle sur satin lilas" />
-      </div>
-      <a class="gallery__ig" href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener">@lhpurple.lashesandbrows ↗</a>
+    <!-- TRIPTYQUE : un savoir-faire par image, chaque image s'ouvre comme un regard -->
+    <section class="triptych" id="realisations" aria-label="Les trois savoir-faire">
+      <figure class="panel">
+        <div class="panel__img"><img src="/media/hero_eye.jpg" alt="Gros plan d'un regard en extensions de cils" /></div>
+        <figcaption><span>01</span>Les cils</figcaption>
+      </figure>
+      <figure class="panel">
+        <div class="panel__img"><img src="/media/browlift.jpg" alt="Gros plan d'un sourcil restructuré" /></div>
+        <figcaption><span>02</span>Les sourcils</figcaption>
+      </figure>
+      <figure class="panel">
+        <div class="panel__img"><img src="/media/microblading.jpg" alt="Microblading en cours, poil à poil" /></div>
+        <figcaption><span>03</span>Le semi-permanent</figcaption>
+      </figure>
+      <a class="triptych__ig" href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener">Les réalisations, chaque semaine sur Instagram ↗</a>
     </section>
 
     <!-- ACADÉMIE -->
@@ -173,7 +178,7 @@
         <li><span class="n">02</span><h3>Browlift &amp; teinture</h3><p>Martinique</p><em>Tous niveaux</em><b class="wait">Liste d'attente</b></li>
         <li><span class="n">03</span><h3>Cils &amp; browlift</h3><p>Guyane</p><em>Débutante</em><b>Date à venir</b></li>
       </ul>
-      <a class="btn" href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener" data-magnetic><span>Demander le programme</span><b aria-hidden="true">→</b></a>
+      <a class="btn" href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener"><span>Demander le programme</span><b aria-hidden="true">→</b></a>
     </section>
 
     <!-- AVIS -->
@@ -202,22 +207,21 @@
         <div class="info"><span>Adresse</span><p>Z.A Maya Hall, rue Henri Becquerel<br />Jarry, 97122 Baie-Mahault</p></div>
         <div class="info"><span>Horaires</span><p>Lundi – vendredi · 9 h – 18 h<br />Samedi · 9 h – 17 h<br />Dimanche · fermé</p></div>
         <div class="info"><span>Suivre</span><p><a href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener">Instagram ↗</a><br />Avant / après, coulisses et dates de formation.</p></div>
-        <a class="submit" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener" data-magnetic><span>Choisir un créneau</span><b aria-hidden="true">→</b></a>
+        <a class="submit" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener"><span>Choisir un créneau</span><b aria-hidden="true">→</b></a>
       </div>
     </section>
   </main>
 
-  <div class="footer-spacer" id="footerSpacer"></div>
-
+  <!-- Pied de page : la ligne du regard se tire de part et d'autre du logo -->
   <footer class="footer" id="footer">
+    <div class="footer__mark"><i></i><img src="/media/logo.png" alt="LH Purple" /><i></i></div>
     <div class="footer__cols">
-      <div><h4>Le studio</h4><span>Z.A Maya Hall</span><span>Jarry, 97122 Baie-Mahault</span></div>
+      <div><h4>Le studio</h4><span>Z.A Maya Hall, rue Henri Becquerel</span><span>Jarry, 97122 Baie-Mahault</span></div>
       <div><h4>Horaires</h4><span>Lun – ven · 9 h – 18 h</span><span>Sam · 9 h – 17 h</span></div>
-      <div><h4>Suivre</h4><a href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener">Instagram</a><a href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener">Réservation</a></div>
-      <a href="#top" class="footer__top" data-magnetic>Retour en haut ↑</a>
+      <div><h4>Suivre</h4><a href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener">Instagram ↗</a></div>
+      <div><h4>Réserver</h4><a href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener">Choisir un créneau ↗</a></div>
     </div>
-    <div class="footer__word" id="footerWord" aria-label="LH Purple"></div>
-    <div class="footer__legal"><span>© 2026 LH Purple · Jarry, Guadeloupe</span><span>Refonte · proposition de démonstration</span></div>
+    <div class="footer__legal"><span>© 2026 LH Purple · Jarry, Guadeloupe</span><span>Refonte · proposition de démonstration</span><a href="#top">Retour en haut ↑</a></div>
   </footer>
 </body>
 </html>

@@ -44,6 +44,7 @@ for (const f of readdirSync('raw').filter((f) => f.endsWith('.png') && !(f.repla
 
 // real assets of the studio
 copyFileSync('../logo/LH-PURPLE-logo-clair.png', 'public/media/logo.png')
+copyFileSync('../logo/LH-PURPLE-logo-sombre.png', 'public/media/logo-dark.png')
 await sharp('../images/ig-laurence.jpg').jpeg({ quality: 86 }).toFile('public/media/laurence.jpg')
 
 // hero loop: silent, light, starts fast

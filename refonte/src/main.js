@@ -38,39 +38,15 @@ $$('a[href^="#"]').forEach((a) =>
   })
 )
 
-/* ---------- cursor ---------- */
-const cur = $('#cursor'), curLabel = $('#cursorLabel')
-if (fine) {
-  const cx = gsap.quickTo(cur, 'x', { duration: 0.35, ease: 'power3' })
-  const cy = gsap.quickTo(cur, 'y', { duration: 0.35, ease: 'power3' })
-  addEventListener('pointermove', (e) => { cx(e.clientX); cy(e.clientY) })
-  $$('a, button').forEach((el) => {
-    el.addEventListener('pointerenter', () => cur.classList.add('is-link'))
-    el.addEventListener('pointerleave', () => cur.classList.remove('is-link'))
-  })
-  $$('[data-cursor]').forEach((el) => {
-    el.addEventListener('pointerenter', () => { curLabel.textContent = el.dataset.cursor; cur.classList.add('is-big') })
-    el.addEventListener('pointerleave', () => cur.classList.remove('is-big'))
-  })
-  // magnetic buttons
-  $$('[data-magnetic]').forEach((el) => {
-    const mx = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3' })
-    const my = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3' })
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect()
-      mx((e.clientX - r.left - r.width / 2) * 0.25)
-      my((e.clientY - r.top - r.height / 2) * 0.35)
-    })
-    el.addEventListener('pointerleave', () => { mx(0); my(0) })
-  })
-}
-
-/* ---------- nav : tucks away going down, comes back going up ---------- */
-const nav = $('#nav')
+/* ---------- nav : tucks away going down, comes back going up ;
+   a violet thread under it follows the reading ---------- */
+const nav = $('#nav'), thread = $('#navThread')
 function navAuto() {
   ScrollTrigger.create({
     start: 0, end: 'max',
     onUpdate: (s) => {
+      gsap.set(thread, { scaleX: s.progress })
+      nav.classList.toggle('is-solid', s.scroll() > innerHeight * 0.6)
       if (menuOpen) return
       const hide = s.direction > 0 && s.scroll() > innerHeight * 0.5
       gsap.to(nav, { yPercent: hide ? -120 : 0, duration: 0.6, ease: 'power3.out', overwrite: true })
@@ -85,6 +61,7 @@ function openMenu() {
   menuOpen = true
   lenis.stop()
   nav.classList.add('is-open')
+  nav.classList.remove('is-light')
   gsap.to(nav, { yPercent: 0, duration: 0.4, ease: 'power3.out', overwrite: true })
   burger.setAttribute('aria-expanded', 'true')
   menu.setAttribute('aria-hidden', 'false')
@@ -102,35 +79,34 @@ function closeMenu() {
 }
 burger.addEventListener('click', () => (menuOpen ? closeMenu() : openMenu()))
 
-/* ---------- loader : the count rises, then the curtain lifts onto the film ---------- */
+/* ---------- opening : a liner stroke is drawn while the page loads,
+   then the screen opens along it, like an eyelid, onto the film ---------- */
 const video = $('#heroVideo')
 {
-  const count = $('#loaderCount'), bar = $('#loaderBar')
+  const line = $('#loaderLine')
   const poster = new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = '/media/hero_poster.jpg' })
-  const ready = Promise.all([document.fonts.ready, poster, new Promise((r) => setTimeout(r, 1700))])
-  const n = { v: 0 }
+  const ready = Promise.all([document.fonts.ready, poster, new Promise((r) => setTimeout(r, 1600))])
   gsap.set('.hero__title .line > span', { yPercent: 115 })
   gsap.set('.hero .reveal', { y: 24, opacity: 0 })
-  gsap.to('.loader__logo', { opacity: 1, duration: 1.2, ease: 'power2.out', delay: 0.15 })
-  const climb = gsap.to(n, { v: 92, duration: 1.7, ease: 'power2.inOut', onUpdate: () => { count.textContent = Math.round(n.v); gsap.set(bar, { scaleX: n.v / 100 }) } })
-  ready.then(() => {
-    climb.kill()
-    gsap.to(n, {
-      v: 100, duration: 0.45, ease: 'power2.out',
-      onUpdate: () => { count.textContent = Math.round(n.v); gsap.set(bar, { scaleX: n.v / 100 }) },
-      onComplete: lift,
-    })
-  })
-  function lift() {
+  gsap.fromTo('#loaderBrand', { opacity: 0, letterSpacing: '0.75em' }, { opacity: 1, letterSpacing: '0.34em', duration: 2, ease: 'expo.out' })
+  gsap.fromTo('#loaderCap', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', delay: 0.5 })
+  // the stroke follows the loading, it never claims to be done before the page is
+  gsap.fromTo(line, { scaleX: 0 }, { scaleX: 0.82, duration: 1.6, ease: 'power2.inOut' })
+  ready.then(() => gsap.to(line, { scaleX: 1, duration: 0.45, ease: 'power2.out', overwrite: true, onComplete: open }))
+  function open() {
     video.play().catch(() => {})
     const tl = gsap.timeline({ defaults: { ease: 'expo.inOut' } })
-    tl.to('.loader__logo, .loader__top, .loader__foot', { opacity: 0, y: -30, duration: 0.6, ease: 'power2.in', stagger: 0.04 })
-      .to('#loader', { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.3 }, 0.35)
-      .fromTo('.hero__media', { scale: 1.25 }, { scale: 1, duration: 2.2, ease: 'expo.out' }, 0.5)
-      .to('.hero__title .line > span', { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: 0.1 }, 1.05)
-      .to('.hero .reveal', { y: 0, opacity: 1, duration: 1.2, ease: 'expo.out', stagger: 0.08 }, 1.3)
-      .add(() => { $('#loader').remove(); lenis.start(); navAuto() }, 1.7)
-    gsap.from(nav, { yPercent: -120, duration: 1.2, ease: 'expo.out', delay: 1.2 })
+    tl.to('#loaderBrand, #loaderCap', { opacity: 0, y: (i) => (i ? 14 : -14), duration: 0.5, ease: 'power2.in' })
+      // the stroke runs out to both edges, then the two lids part along it
+      .to(line, { scaleX: () => innerWidth / line.offsetWidth, duration: 0.9 }, 0.2)
+      .to('.loader__lid--top', { yPercent: -100, duration: 1.4 }, 0.95)
+      .to('.loader__lid--bot', { yPercent: 100, duration: 1.4 }, 0.95)
+      .to(line, { opacity: 0, duration: 0.5, ease: 'power2.out' }, 1.05)
+      .fromTo('.hero__media', { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'expo.out' }, 0.95)
+      .to('.hero__title .line > span', { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: 0.1 }, 1.5)
+      .to('.hero .reveal', { y: 0, opacity: 1, duration: 1.2, ease: 'expo.out', stagger: 0.08 }, 1.75)
+      .add(() => { $('#loader').remove(); lenis.start(); navAuto() }, 2.2)
+    gsap.from(nav, { yPercent: -120, duration: 1.2, ease: 'expo.out', delay: 1.7 })
   }
 }
 // the film only plays while it can be seen
@@ -142,13 +118,6 @@ new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {
   gsap.to('.hero__media', { yPercent: 18, ease: 'none', scrollTrigger: st })
   gsap.to('.hero__inner', { yPercent: -14, opacity: 0.2, ease: 'none', scrollTrigger: st })
 }
-
-/* ---------- satin seams : the ribbon crosses the border between two sections ---------- */
-$$('.seam img').forEach((img) => {
-  const s = +img.dataset.speed, d = +img.dataset.drift
-  // the wrapper moves, so the image keeps its own CSS offset, tilt and flip
-  gsap.fromTo(img.parentElement, { y: 180 * s, x: -d }, { y: -180 * s, x: d, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } })
-})
 
 /* ---------- headings : the lines rise, text fades up ---------- */
 $$('h2').forEach((h) => {
@@ -293,41 +262,38 @@ $$('.reveal').forEach((el) => {
   document.fonts.ready.then(() => { hold(); moveInk(tabs[0], true) })
   addEventListener('resize', () => moveInk($('#tabs .on'), true))
   ScrollTrigger.create({ trigger: list, start: 'top 85%', once: true, onEnter: () => gsap.from($$('li', list), { y: 34, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.05 }) })
-
-  gsap.to('.float--goupillon', { yPercent: -120, rotate: 46, ease: 'none', scrollTrigger: { trigger: '.carte', start: 'top bottom', end: 'bottom top', scrub: true } })
 }
 
-/* ---------- le détail : the tools float at their own depth, a tap makes them jump ---------- */
+/* ---------- le matériel : a still life that stays put, captioned like a plate ---------- */
 {
-  $$('.tool').forEach((t) => {
-    const s = +t.dataset.speed
-    gsap.fromTo(t, { y: 220 * s }, { y: -220 * s, ease: 'none', scrollTrigger: { trigger: '.detail', start: 'top bottom', end: 'bottom top', scrub: true } })
-    const img = $('img', t)
-    if (!img.dataset.cursor) return
-    img.addEventListener('click', () => {
-      if (gsap.isTweening(img)) return
-      gsap.timeline()
-        .to(img, { y: -140, rotation: '+=' + (Math.random() > 0.5 ? 200 : -200), duration: 0.5, ease: 'power2.out' })
-        .to(img, { y: 0, duration: 0.8, ease: 'bounce.out' })
-        .set(img, { rotation: 0 })
-    })
+  gsap.fromTo('.still__set', { scale: 1.08, yPercent: 4 }, { scale: 1, yPercent: -4, ease: 'none', scrollTrigger: { trigger: '#still', start: 'top bottom', end: 'bottom top', scrub: true } })
+  // each caption: the leader line is drawn first, then the name appears at its end
+  const notes = $$('.note')
+  gsap.set(notes.map((n) => $('i', n)), { scaleX: 0 })
+  gsap.set(notes.map((n) => $('b', n)), { opacity: 0, y: 10 })
+  ScrollTrigger.create({
+    trigger: '#still', start: 'top 62%', once: true,
+    onEnter: () => {
+      const tl = gsap.timeline()
+      notes.forEach((n, k) => {
+        tl.to($('i', n), { scaleX: 1, duration: 0.9, ease: 'expo.inOut' }, k * 0.22)
+          .to($('b', n), { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out' }, k * 0.22 + 0.55)
+      })
+    },
   })
-  gsap.fromTo('.detail__glow', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.detail', start: 'top bottom', end: 'center center', scrub: true } })
 }
 
 /* ---------- studio : the picture drifts inside its frame ---------- */
 gsap.fromTo('.studio__img img', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.studio', start: 'top bottom', end: 'bottom top', scrub: true } })
 gsap.fromTo('.studio__img', { clipPath: 'inset(12% 8% 12% 8%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: '.studio', start: 'top bottom', end: 'top 25%', scrub: true } })
 
-/* ---------- galerie : the strip slides sideways as the page goes down ---------- */
-{
-  const track = $('#galleryTrack')
-  gsap.to(track, {
-    x: () => -(track.scrollWidth - innerWidth + parseFloat(getComputedStyle(track).paddingLeft)),
-    ease: 'none',
-    scrollTrigger: { trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
-  })
-}
+/* ---------- triptych : each picture opens from a horizontal line, like a look ---------- */
+$$('.panel').forEach((p, k) => {
+  const st = { trigger: p, start: `top ${92 - k * 4}%`, end: `top ${42 - k * 4}%`, scrub: true }
+  gsap.fromTo($('.panel__img', p), { clipPath: 'inset(50% 0% 50% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.inOut', scrollTrigger: st })
+  gsap.fromTo($('img', p), { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { ...st, end: 'bottom top' } })
+  gsap.from($('figcaption', p), { y: 20, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 55%' } })
+})
 
 /* ---------- académie ---------- */
 gsap.fromTo('.academy__img', { clipPath: 'inset(16% 12% 16% 12%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: '.academy__img', start: 'top bottom', end: 'top 30%', scrub: true } })
@@ -354,27 +320,19 @@ gsap.from('.sessions li', { y: 30, opacity: 0, duration: 1.1, ease: 'expo.out', 
   gsap.from($$('.w, figcaption', quotes[0]), { y: 30, opacity: 0, duration: 1, stagger: 0.018, ease: 'expo.out', scrollTrigger: { trigger: '.quotes', start: 'top 80%' } })
 }
 
-/* ---------- footer : revealed under the page, the name rises letter by letter ---------- */
+/* ---------- footer : the liner stroke of the opening comes back, drawn out from the logo ---------- */
 {
-  const footer = $('#footer'), word = $('#footerWord')
-  word.innerHTML = 'LH PURPLE'.split('').map((c) => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('')
-  const fit = () => {
-    word.style.fontSize = '100px'
-    const w = [...word.children].reduce((a, s) => a + s.offsetWidth, 0)
-    word.style.fontSize = Math.min((100 * word.clientWidth) / Math.max(1, w) * 0.98, innerHeight * 0.42) + 'px'
-  }
-  document.fonts.ready.then(fit)
-  addEventListener('resize', fit)
-  ScrollTrigger.create({ trigger: '#footerSpacer', start: 'top bottom', onToggle: (s) => footer.classList.toggle('is-on', s.isActive) })
-  gsap.from($$('span', word), { yPercent: 100, ease: 'none', stagger: 0.06, scrollTrigger: { trigger: '#footerSpacer', start: 'top 60%', end: 'bottom bottom', scrub: true } })
-  gsap.from('.footer__cols > *', { y: 50, opacity: 0, ease: 'none', stagger: 0.05, scrollTrigger: { trigger: '#footerSpacer', start: 'top bottom', end: 'top 30%', scrub: true } })
+  const st = { trigger: '#footer', start: 'top 85%' }
+  gsap.from('.footer__mark i', { scaleX: 0, duration: 1.6, ease: 'expo.inOut', scrollTrigger: st })
+  gsap.from('.footer__mark img', { opacity: 0, y: 16, duration: 1.2, ease: 'expo.out', delay: 0.3, scrollTrigger: st })
+  gsap.from('.footer__cols > *', { y: 26, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.07, delay: 0.4, scrollTrigger: st })
 }
 
 /* ---------- the page colour : it glides from one section's tone to the next ---------- */
 {
   const tones = [
     ['.hero', '#0b0a0c'], ['.manifesto', '#0b0a0c'], ['.geste', '#0b0a0c'], ['.carte', '#f2eef4'], ['.detail', '#0b0a0c'],
-    ['.studio', '#151317'], ['.gallery', '#151317'], ['.academy', '#ece6f1'], ['.reviews', '#0b0a0c'], ['.book', '#0b0a0c'],
+    ['.studio', '#151317'], ['.triptych', '#151317'], ['.academy', '#ece6f1'], ['.reviews', '#0b0a0c'], ['.book', '#0b0a0c'],
   ].map(([s, bg]) => {
     const n = parseInt(bg.slice(1), 16), lum = ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255
     return { el: $(s), bg, lum, fg: lum > 0.5 ? '#0b0a0c' : '#f2eef4' }
@@ -396,6 +354,10 @@ gsap.from('.sessions li', { y: 30, opacity: 0, duration: 1.1, ease: 'expo.out', 
     const [r, g, b2] = gsap.utils.splitColor(bg)
     const lumBg = (r * 0.3 + g * 0.59 + b2 * 0.11) / 255
     const fg = gsap.utils.interpolate('#f2eef4', '#0b0a0c', gsap.utils.clamp(0, 1, (lumBg - 0.4) / 0.2))
+    // the nav takes the tone of the section that is under it right now
+    let under = tones[0]
+    for (const t of tones) if (t.el.getBoundingClientRect().top <= 40) under = t
+    nav.classList.toggle('is-light', under.lum > 0.5 && !menuOpen)
     if (bg + fg === last) return
     last = bg + fg
     root.style.setProperty('--bg', bg)

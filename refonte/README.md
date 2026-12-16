@@ -17,21 +17,23 @@ npm run build    # dist/
 
 Modèle 5 « Noir signature » : fond `#0B0A0C`, texte `#F2EEF4`, violet `#A77BE0` ;
 titres en Instrument Serif, texte en Instrument Sans, la marque en Italiana.
-Un seul univers « satin et lumière » : des objets du métier détourés (pince, palette de cils, goupillon, ruban de satin)
-flottent au-dessus de grandes compositions typographiques, et le fond glisse d'une teinte à l'autre au fil des sections.
+Un motif propre à la marque, « la ligne du regard » : un trait fin, comme un trait d'eye-liner, qui s'ouvre comme une paupière.
+Il revient à l'ouverture, dans l'apparition des photos et dans le pied de page. Le fond glisse d'une teinte à l'autre au fil des sections.
 
 ## Déroulé
 
-1. **Chargement** : compteur, logo, puis un rideau qui découvre la vidéo d'accueil.
-2. **Accueil** : vidéo plein écran, titre en grand, pince et palette qui suivent la souris.
+1. **Ouverture** : un trait violet se tire pendant le chargement, puis l'écran s'ouvre le long de ce trait sur la vidéo.
+2. **Accueil** : vidéo plein écran et titre en grand.
 3. **Manifeste** : le texte s'allume mot à mot au défilement, chiffres clés.
 4. **Le geste** : séquence d'images pilotée par le défilement (isoler, poser, recommencer).
-5. **La carte** : vrais tarifs en trois onglets (cils, sourcils, semi-permanent), photo qui suit le pointeur au survol.
-6. **Au millimètre près** : les outils flottent à différentes profondeurs (un clic les fait sauter).
-7. **Le studio** : Laurence et Chadia, puis une galerie qui défile à l'horizontale.
+5. **La carte** : vrais tarifs en trois onglets (cils, sourcils, semi-permanent).
+6. **Le matériel** : nature morte (pince, plateau de cils, goupillon sur un ruban de satin), légendée comme une planche.
+7. **Le studio** : Laurence et Chadia, puis un triptyque cils / sourcils / semi-permanent dont chaque photo s'ouvre à partir d'une ligne.
 8. **L'académie** : sessions par territoire.
 9. **Avis** (vrais avis clientes) et **réservation** (lien Bookinbeautiful).
-10. **Pied de page** révélé sous la page, avec « LH PURPLE » en grand.
+10. **Pied de page** : le trait de l'ouverture revient de part et d'autre du logo.
+
+L'en-tête prend la teinte de la section qu'il recouvre, avec un fil violet qui suit la lecture. Curseur du système, sans effet.
 
 Pile : Vite, GSAP + ScrollTrigger, Lenis.
 
