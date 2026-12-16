@@ -111,7 +111,6 @@ const video = $('#heroVideo')
   const n = { v: 0 }
   gsap.set('.hero__title .line > span', { yPercent: 115 })
   gsap.set('.hero .reveal', { y: 24, opacity: 0 })
-  gsap.set('.hero .float', { opacity: 0, y: 90 })
   gsap.to('.loader__logo', { opacity: 1, duration: 1.2, ease: 'power2.out', delay: 0.15 })
   const climb = gsap.to(n, { v: 92, duration: 1.7, ease: 'power2.inOut', onUpdate: () => { count.textContent = Math.round(n.v); gsap.set(bar, { scaleX: n.v / 100 }) } })
   ready.then(() => {
@@ -129,7 +128,6 @@ const video = $('#heroVideo')
       .to('#loader', { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.3 }, 0.35)
       .fromTo('.hero__media', { scale: 1.25 }, { scale: 1, duration: 2.2, ease: 'expo.out' }, 0.5)
       .to('.hero__title .line > span', { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: 0.1 }, 1.05)
-      .to('.hero .float', { opacity: 1, y: 0, duration: 1.8, ease: 'expo.out', stagger: 0.12 }, 1.0)
       .to('.hero .reveal', { y: 0, opacity: 1, duration: 1.2, ease: 'expo.out', stagger: 0.08 }, 1.3)
       .add(() => { $('#loader').remove(); lenis.start(); navAuto() }, 1.7)
     gsap.from(nav, { yPercent: -120, duration: 1.2, ease: 'expo.out', delay: 1.2 })
@@ -138,20 +136,11 @@ const video = $('#heroVideo')
 // the film only plays while it can be seen
 new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause())).observe($('#hero'))
 
-/* ---------- hero : the tools follow the pointer, everything drifts out on scroll ---------- */
+/* ---------- hero : the film and the title drift apart on scroll ---------- */
 {
-  const floats = $$('.hero .float')
-  if (fine) {
-    const movers = floats.map((f) => ({ d: +f.dataset.depth, x: gsap.quickTo(f, 'x', { duration: 1.4, ease: 'power3' }), y: gsap.quickTo(f, 'y', { duration: 1.4, ease: 'power3' }) }))
-    $('#hero').addEventListener('pointermove', (e) => {
-      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5
-      movers.forEach((m) => { m.x(nx * 60 * m.d); m.y(ny * 40 * m.d) })
-    })
-  }
   const st = { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
   gsap.to('.hero__media', { yPercent: 18, ease: 'none', scrollTrigger: st })
   gsap.to('.hero__inner', { yPercent: -14, opacity: 0.2, ease: 'none', scrollTrigger: st })
-  floats.forEach((f) => gsap.to(f, { yPercent: -60 * +f.dataset.depth, rotate: '+=12', ease: 'none', scrollTrigger: st }))
 }
 
 /* ---------- satin seams : the ribbon crosses the border between two sections ---------- */
@@ -251,39 +240,37 @@ $$('.reveal').forEach((el) => {
   gsap.fromTo(canvas, { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.geste', start: 'top bottom', end: 'top top', scrub: true } })
 }
 
-/* ---------- la carte : the real prices, a picture follows the pointer ---------- */
+/* ---------- la carte : the real prices, in three tabs ---------- */
 {
-  const M = '/media/'
   const CARTE = {
     cils: [
-      ['Extensions naturelles', '', '1h30', 55, 'naturel'],
-      ['Pose mixte', '', '1h30', 75, 'hero_eye'],
-      ['Volume russe', '', '1h30', 90, 'geste'],
-      ['Mega volume russe', '', '2h', 100, 'wispy'],
-      ['Wispy / Kim K', '', '2h', 110, 'wispy'],
-      ['Rehaussement de cils', '', '1h', 55, 'naturel'],
-      ['Remplissage', 'Cil à cil ou mixte, moins de 3 semaines', '1h – 1h30', 50, 'hero_eye'],
-      ['Dépose', '', '30 min', 10, 'geste'],
+      ['Extensions naturelles', '', '1h30', 55],
+      ['Pose mixte', '', '1h30', 75],
+      ['Volume russe', '', '1h30', 90],
+      ['Mega volume russe', '', '2h', 100],
+      ['Wispy / Kim K', '', '2h', 110],
+      ['Rehaussement de cils', '', '1h', 55],
+      ['Remplissage', 'Cil à cil ou mixte, moins de 3 semaines', '1h – 1h30', 50],
+      ['Dépose', '', '30 min', 10],
     ],
     sourcils: [
-      ['Brow lift', '', '1h', 50, 'browlift'],
-      ['Épilation pince + teinture', '', '30 min', 25, 'browlift'],
-      ['Teinture sourcils', '', '30 min', 15, 'browlift'],
-      ['Épilation à la pince', '', '30 min', 10, 'browlift'],
+      ['Brow lift', '', '1h', 50],
+      ['Épilation pince + teinture', '', '30 min', 25],
+      ['Teinture sourcils', '', '30 min', 15],
+      ['Épilation à la pince', '', '30 min', 10],
     ],
     semi: [
-      ['Microblading', '', '2h', 220, 'microblading'],
-      ['Microshading', '', '2h', 250, 'microblading'],
-      ['Eye-liner', '', '2h', 170, 'hero_eye'],
-      ['Ras de cils', '', '1h30', 150, 'hero_eye'],
-      ['Cover ancien tracé', '', '2h30', 300, 'microblading'],
+      ['Microblading', '', '2h', 220],
+      ['Microshading', '', '2h', 250],
+      ['Eye-liner', '', '2h', 170],
+      ['Ras de cils', '', '1h30', 150],
+      ['Cover ancien tracé', '', '2h30', 300],
     ],
   }
   const list = $('#list'), tabs = $$('#tabs button'), ink = $('#tabsInk')
   const render = (cat) => {
-    list.innerHTML = CARTE[cat].map(([name, note, dur, price, img], i) =>
-      `<li data-img="${M}${img}.jpg"><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${name}${note ? `<small>${note}</small>` : ''}</h3><span class="d">${dur}</span><b>${price} €</b></li>`).join('')
-    bindRows()
+    list.innerHTML = CARTE[cat].map(([name, note, dur, price], i) =>
+      `<li><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${name}${note ? `<small>${note}</small>` : ''}</h3><span class="d">${dur}</span><b>${price} €</b></li>`).join('')
   }
   const moveInk = (b, now) => gsap.to(ink, { x: b.offsetLeft, width: b.offsetWidth, duration: now ? 0 : 0.8, ease: 'expo.inOut' })
   let busy = false
@@ -307,35 +294,6 @@ $$('.reveal').forEach((el) => {
   addEventListener('resize', () => moveInk($('#tabs .on'), true))
   ScrollTrigger.create({ trigger: list, start: 'top 85%', once: true, onEnter: () => gsap.from($$('li', list), { y: 34, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.05 }) })
 
-  // preview : two images take turns, each one wipes in from the bottom
-  const prev = $('#preview'), imgs = $$('img', prev)
-  let turn = 0, current = ''
-  const px = gsap.quickTo(prev, 'x', { duration: 0.7, ease: 'power3' })
-  const py = gsap.quickTo(prev, 'y', { duration: 0.7, ease: 'power3' })
-  const pr = gsap.quickTo(prev, 'rotation', { duration: 0.9, ease: 'power3' })
-  let lastX = 0
-  function bindRows() {
-    if (!fine) return
-    $$('li', list).forEach((li) => li.addEventListener('pointerenter', () => {
-      if (li.dataset.img === current) return
-      current = li.dataset.img
-      turn ^= 1
-      const img = imgs[turn]
-      img.src = current
-      gsap.set(img, { zIndex: 2 }); gsap.set(imgs[turn ^ 1], { zIndex: 1 })
-      gsap.fromTo(img, { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.2 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 0.8, ease: 'expo.out' })
-    }))
-  }
-  if (fine) {
-    list.addEventListener('pointerenter', () => { gsap.to(prev, { opacity: 1, scale: 1, duration: 0.5, ease: 'power3.out' }); cur.classList.add('is-off') })
-    list.addEventListener('pointerleave', () => { gsap.to(prev, { opacity: 0, scale: 0.9, duration: 0.4 }); cur.classList.remove('is-off'); current = '' })
-    list.addEventListener('pointermove', (e) => {
-      px(e.clientX - prev.offsetWidth * 0.5)
-      py(e.clientY - prev.offsetHeight * 0.55)
-      pr(gsap.utils.clamp(-8, 8, (e.clientX - lastX) * 0.6))
-      lastX = e.clientX
-    })
-  }
   gsap.to('.float--goupillon', { yPercent: -120, rotate: 46, ease: 'none', scrollTrigger: { trigger: '.carte', start: 'top bottom', end: 'bottom top', scrub: true } })
 }
 
