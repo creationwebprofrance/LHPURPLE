@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { instagram, reservation } from "../../lib/contenu";
-import { conseil } from "../../lib/prestations";
+import { adresse, avis, horaires, instagram } from "../../lib/contenu";
+import Header from "../Header";
+import Footer from "../Footer";
+import { categories, conseil, lienCategorie, conditions, preparation } from "../../lib/prestations";
 import Accueil from "./Accueil";
 import Carte from "./Carte";
 import "./refonte.css";
@@ -33,29 +35,7 @@ export default function Home() {
         </div>
       </div>
 
-      <header className="nav" id="nav">
-        <a href="#top" className="nav__logo" aria-label="LH Purple, retour en haut"><img className="nav__logo-light" src="/media/logo.png" alt="LH Purple" /><img className="nav__logo-dark" src="/media/logo-dark.png" alt="" /></a>
-        <nav className="nav__links" aria-label="Navigation">
-          <a href="#carte">La carte</a>
-          <a href="#studio">Le studio</a>
-          <a href="#academie">L'académie</a>
-          <Link href="/boutique">Boutique</Link>
-          <a href={reservation} target="_blank" rel="noopener noreferrer" className="nav__cta">Réserver</a>
-          <button className="nav__burger" id="burger" aria-controls="menu" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><i></i><i></i></button>
-        </nav>
-        <i className="nav__thread" id="navThread" aria-hidden="true"></i>
-      </header>
-
-      <div className="menu" id="menu" inert data-lenis-prevent="" aria-hidden="true">
-        <ol>
-          <li><a href="#carte"><span>01</span>La carte</a></li>
-          <li><a href="#studio"><span>02</span>Le studio</a></li>
-          <li><a href="#academie"><span>03</span>L'académie</a></li>
-          <li><a href="#reserver"><span>04</span>Nous trouver</a></li>
-          <li><Link href="/boutique"><span>05</span>Boutique</Link></li>
-        </ol>
-        <p className="menu__foot"><span>Z.A Maya Hall, Jarry</span><a href={instagram} target="_blank" rel="noopener noreferrer">Instagram ↗</a></p>
-      </div>
+      <Header accueil />
 
       <main className="content" id="top">
         {/* HERO : la vidéo plein cadre, la phrase en très grand */}
@@ -73,7 +53,7 @@ export default function Home() {
             </h1>
             <div className="hero__foot">
               <p className="reveal">Studio et académie à Jarry, Guadeloupe.<br />Dix ans d'expertise du regard.</p>
-              <a className="btn reveal" href={reservation} target="_blank" rel="noopener noreferrer"><span>Prendre rendez-vous</span><b aria-hidden="true">→</b></a>
+              <Link className="btn reveal" href="/reserver"><span>Prendre rendez-vous</span><b aria-hidden="true">→</b></Link>
             </div>
           </div>
         </section>
@@ -115,9 +95,9 @@ export default function Home() {
           </div>
           <Carte />
           <div className="carte__foot">
-            <p>Remplissage : au moins 40 à 50 % des extensions encore en place. Les poses réalisées ailleurs ne sont pas remplies. Venir sans maquillage sur les yeux.</p>
+            <p>Remplissage · {conditions} {preparation}</p>
             <Link className="more" href="/prestations">Tous les tarifs et la FAQ</Link>
-            <a className="btn btn--ink" href={reservation} target="_blank" rel="noopener noreferrer"><span>Réserver en ligne</span><b aria-hidden="true">→</b></a>
+            <Link className="btn btn--ink" href="/reserver"><span>Réserver en ligne</span><b aria-hidden="true">→</b></Link>
           </div>
         </section>
 
@@ -149,6 +129,7 @@ export default function Home() {
             <p className="tag reveal">Le studio</p>
             <h2><span className="line"><span>Un fauteuil,</span></span><span className="line"><span><em>et tout votre temps.</em></span></span></h2>
             <p className="reveal">Laurence, esthéticienne spécialisée dans la beauté du regard, a fondé LH Purple il y a dix ans. Chadia, formée par elle, applique les mêmes protocoles. Boissons offertes, fauteuil confortable, Z.A Maya Hall à Jarry.</p>
+            <Link href="/studio" className="more">Découvrir le studio</Link>
             <div className="studio__sign reveal">
               <img src="/media/laurence.jpg" alt="Laurence au travail" />
               <div><b>Laurence</b><small>Fondatrice &amp; formatrice</small></div>
@@ -158,18 +139,14 @@ export default function Home() {
 
         {/* TRIPTYQUE : un savoir-faire par image, chaque image s'ouvre comme un regard */}
         <section className="triptych" id="realisations" aria-label="Les trois savoir-faire">
-          <figure className="panel">
-            <div className="panel__img"><img src="/media/hero_eye.jpg" alt="Gros plan d'un regard en extensions de cils" /></div>
-            <figcaption><span>01</span>Les cils</figcaption>
-          </figure>
-          <figure className="panel">
-            <div className="panel__img"><img src="/media/browlift.jpg" alt="Gros plan d'un sourcil restructuré" /></div>
-            <figcaption><span>02</span>Les sourcils</figcaption>
-          </figure>
-          <figure className="panel">
-            <div className="panel__img"><img src="/media/microblading.jpg" alt="Microblading en cours, poil à poil" /></div>
-            <figcaption><span>03</span>Le semi-permanent</figcaption>
-          </figure>
+          {categories.map((categorie, i) => (
+            <Link key={categorie.slug} className="panel" href={lienCategorie(categorie)}>
+              <figure>
+                <div className="panel__img"><img src={categorie.image} alt={categorie.alt} /></div>
+                <figcaption><span>0{i + 1}</span>{categorie.nom} →</figcaption>
+              </figure>
+            </Link>
+          ))}
           <a className="triptych__ig" href={instagram} target="_blank" rel="noopener noreferrer">Les réalisations, chaque semaine sur Instagram ↗</a>
         </section>
 
@@ -194,14 +171,12 @@ export default function Home() {
         <section className="reviews" aria-label="Avis clientes">
           <p className="tag reveal">Elles en parlent</p>
           <div className="quotes" id="quotes">
-            <figure className="quote on">
-              <blockquote><Words text="« Une prestation maîtrisée, des conseils et explications précis pour me guider en tant que cliente. »" /></blockquote>
-              <figcaption>Tatiana L. <small>19 septembre</small></figcaption>
-            </figure>
-            <figure className="quote">
-              <blockquote><Words text="« Très bon accueil, lieu propre. Travail sérieux et résultats magnifiques. »" /></blockquote>
-              <figcaption>Valerie H. <small>9 septembre</small></figcaption>
-            </figure>
+            {avis.map(([nom, date, texte], index) => (
+              <figure key={nom} className={index === 0 ? "quote on" : "quote"}>
+                <blockquote><Words text={texte} /></blockquote>
+                <figcaption>{nom} <small>{date}</small></figcaption>
+              </figure>
+            ))}
           </div>
           <div className="quotes__nav" id="quotesNav"><button type="button" className="on" aria-label="Avis 1"></button><button type="button" aria-label="Avis 2"></button></div>
         </section>
@@ -214,25 +189,15 @@ export default function Home() {
             <p className="reveal">Réservation en ligne. Un acompte est demandé pour bloquer le créneau, déduit du prix de la prestation.</p>
           </div>
           <div className="book__info">
-            <div className="info"><span>Adresse</span><p>Z.A Maya Hall, rue Henri Becquerel<br />Jarry, 97122 Baie-Mahault</p></div>
-            <div className="info"><span>Horaires</span><p>Lundi – vendredi · 9 h – 18 h<br />Samedi · 9 h – 17 h<br />Dimanche · fermé</p></div>
+            <div className="info"><span>Adresse</span><p>{adresse[0]}<br />{adresse[1]}</p><Link className="more" href="/contact">Contact et itinéraire</Link></div>
+            <div className="info"><span>Horaires</span><p>{horaires.map(line => <span className="horaire" key={line}>{line}</span>)}</p></div>
             <div className="info"><span>Suivre</span><p><a href={instagram} target="_blank" rel="noopener noreferrer">Instagram ↗</a><br />Avant / après, coulisses et dates de formation.</p></div>
-            <a className="submit" href={reservation} target="_blank" rel="noopener noreferrer"><span>Choisir un créneau</span><b aria-hidden="true">→</b></a>
+            <Link className="submit" href="/reserver"><span>Choisir un créneau</span><b aria-hidden="true">→</b></Link>
           </div>
         </section>
       </main>
 
-      {/* Pied de page : la ligne du regard se tire de part et d'autre du logo */}
-      <footer className="footer" id="footer">
-        <div className="footer__mark"><i></i><img src="/media/logo.png" alt="LH Purple" /><i></i></div>
-        <div className="footer__cols">
-          <div><h4>Le studio</h4><span>Z.A Maya Hall, rue Henri Becquerel</span><span>Jarry, 97122 Baie-Mahault</span></div>
-          <div><h4>Horaires</h4><span>Lun – ven · 9 h – 18 h</span><span>Sam · 9 h – 17 h</span></div>
-          <div><h4>Suivre</h4><a href={instagram} target="_blank" rel="noopener noreferrer">Instagram ↗</a></div>
-          <div><h4>Réserver</h4><a href={reservation} target="_blank" rel="noopener noreferrer">Choisir un créneau ↗</a></div>
-        </div>
-        <div className="footer__legal"><span>© 2026 LH Purple · Jarry, Guadeloupe</span><nav aria-label="Informations légales"><Link href="/mentions-legales">Mentions légales</Link> · <Link href="/cgv">CGV</Link> · <Link href="/confidentialite">Confidentialité</Link></nav><a href="#top">Retour en haut ↑</a></div>
-      </footer>
+      <Footer />
     </Accueil>
   );
 }

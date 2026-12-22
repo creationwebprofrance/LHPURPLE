@@ -6,8 +6,8 @@ export default function NotFound() {
   return (
     <SiteFrame>
       <div className={`wrap px ${styles.message}`}>
-        <h1>404 · Page introuvable</h1>
-        <p>Cette page arrive bientôt.</p>
+        <h1>404 <em>Page introuvable</em></h1>
+        <p>Vérifiez l’adresse ou retrouvez les prestations du studio.</p>
         <div>
           <Link className="button" href="/">Retour à l’accueil</Link>
           <Link className="button ghost" href="/prestations">Voir les prestations</Link>

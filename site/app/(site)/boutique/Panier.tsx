@@ -42,7 +42,7 @@ export default function Panier() {
       </div>
       <div className={styles.total}><span>Total TTC</span><span>{total}</span></div>
       <button className={`button ${styles.order}`} type="button" disabled>Commander →</button>
-      <p>Commande en ligne bientôt disponible — <Link href="/#contact">contactez-nous</Link></p>
+      <p>Commande en ligne bientôt disponible — <Link href="/contact">contactez-nous</Link></p>
       <p>Retours et remboursements : voir <Link href="/cgv">CGV</Link>. Certains produits voyagent selon leur fiche de sécurité.</p>
     </aside>
   );

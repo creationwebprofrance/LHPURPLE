@@ -1,8 +1,7 @@
-.hero { padding-block: 28px; background: var(--surface); }
-.hero h1 { font-size: calc(46px * var(--hs)); }
+.hero { padding-block: 28px; background: var(--bg); }
 .hero p { margin: 12px 0 28px; font-size: 15px; line-height: 1.5; }
 .photo { height: calc(240px * var(--hs) * var(--hs)); }
-.content { display: flex; flex-direction: column; gap: 14px; padding-block: 18px 32px; }
+.content { display: flex; flex-direction: column; gap: 48px; }
 .info { font-size: 14px; }
 .info h2 { font: 600 16px var(--font-sans), sans-serif; letter-spacing: normal; margin-bottom: 8px; }
 .row { display: flex; justify-content: space-between; gap: 8px; padding-block: 8px; border-top: 1px solid var(--soft); }

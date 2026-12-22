@@ -1,3 +1,4 @@
+import { Suite, Titre } from "../../Parcours";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { instagram } from "../../../lib/contenu";
@@ -22,9 +23,9 @@ const questions = [
 export default function Academie() {
   return (
     <>
+      <Titre etiquette="Formations · Laurence" titre="Académie" accent="2027" />
       <div className={styles.hero}>
         <div className="wrap px">
-          <h1>Académie<br />2027</h1>
           <p>Extensions de cils, browlift et teinture, transmis par Laurence. Guadeloupe, Martinique, Guyane, La Réunion, Sénégal.</p>
           <div className={`photo ${styles.photo}`}>
             <Image src="/images/gen-academie.jpg" alt="Session de formation, pratique sur têtes d’entraînement"
@@ -32,30 +33,33 @@ export default function Academie() {
           </div>
         </div>
       </div>
-      <section className={`wrap px ${styles.content}`} aria-label="Sessions et inscription">
-        <Sessions />
-        <div className={`grid thirds ${styles.info}`}>
-          <section className="card">
-            <h2>Financement</h2>
-            {funding.map(([name, detail]) => (
-              <div className={styles.row} key={name}><span>{name}</span><span>{detail}</span></div>
-            ))}
-          </section>
-          <form className="card" aria-labelledby="questions" aria-disabled="true">
-            <h2 id="questions">Questionnaire d’entrée</h2>
-            {questions.map(([label, value]) => (
-              <label key={label}>{label}<select disabled><option>{value}</option></select></label>
-            ))}
-            <small>{inscription}</small>
-          </form>
-          <section className="card">
-            <span className={badge.badge} data-tone="violet">Bientôt</span>
-            <h2>Parcours en ligne</h2>
-            <p>Vidéos, fiches, quiz et devoirs corrigés.</p>
-            <a className="button ghost" href={instagram}>Être prévenue</a>
-          </section>
-        </div>
-      </section>
+      <div className="clair">
+        <section className={`wrap px ${styles.content}`} aria-label="Sessions et inscription">
+          <Sessions />
+          <div className={`grid thirds ${styles.info}`}>
+            <section className="card">
+              <h2>Financement</h2>
+              {funding.map(([name, detail]) => (
+                <div className={styles.row} key={name}><span>{name}</span><span>{detail}</span></div>
+              ))}
+            </section>
+            <form className="card" aria-labelledby="questions" aria-disabled="true">
+              <h2 id="questions">Questionnaire d’entrée</h2>
+              {questions.map(([label, value]) => (
+                <label key={label}>{label}<select disabled><option>{value}</option></select></label>
+              ))}
+              <small>{inscription}</small>
+            </form>
+            <section className="card">
+              <span className={badge.badge} data-tone="violet">Bientôt</span>
+              <h2>Parcours en ligne</h2>
+              <p>Vidéos, fiches, quiz et devoirs corrigés.</p>
+              <a className="button ghost" href={instagram}>Être prévenue</a>
+            </section>
+          </div>
+        </section>
+      </div>
+      <Suite titre="Une question sur les formations ?" label="Contactez-nous" href="/contact" />
     </>
   );
 }

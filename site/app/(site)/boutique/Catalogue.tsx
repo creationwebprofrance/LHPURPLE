@@ -15,7 +15,6 @@ export default function Catalogue() {
 
   return (
     <section className={styles.catalogue}>
-      <h1>Boutique pro</h1>
       <p>Les produits utilisés à l’institut et en formation.</p>
       <Filters label="Catégories de produits" options={categories} selected={category} onSelect={select} />
       <div className={styles.products} aria-live="polite">

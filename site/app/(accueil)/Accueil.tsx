@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { bindMenu } from "../menu";
 
 export default function Accueil({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -35,7 +36,6 @@ function mount(root: HTMLElement, reduced: boolean) {
   const { signal } = controller;
   const cleanup: (() => void)[] = [];
   const nav = $("#nav"), thread = $("#navThread");
-  const menu = $("#menu"), burger = $("#burger"), links = $$("a", menu);
   const loader = $("#loader"), video = $<HTMLVideoElement>("#heroVideo");
   const html = document.documentElement;
   const overflow = html.style.overflow;
@@ -64,7 +64,6 @@ function mount(root: HTMLElement, reduced: boolean) {
     else lenis?.start();
     $("main").inert = $("#footer").inert = opening || menuOpen;
     nav.inert = opening;
-    $(".nav__logo").inert = $(".nav__cta").inert = menuOpen;
   }
   function finish() {
     loader.hidden = true;
@@ -74,16 +73,10 @@ function mount(root: HTMLElement, reduced: boolean) {
   }
 
   const curtain = reduced ? null : gsap.context(() => {}, root);
-  function toggle(open: boolean) {
+  const unbindMenu = bindMenu(root, open => {
     menuOpen = open;
     lock();
-    nav.classList.toggle("is-open", open);
-    nav.classList.remove("away");
-    burger.setAttribute("aria-expanded", String(open));
-    burger.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
-    if (!open) burger.focus({ preventScroll: true });
-    menu.inert = !open;
-    menu.setAttribute("aria-hidden", String(!open));
+  }, (open, menu, links) => {
     curtain?.revert();
     menu.style.visibility = "visible";
     if (!curtain) {
@@ -99,19 +92,7 @@ function mount(root: HTMLElement, reduced: boolean) {
         if (open) gsap.from(links, { yPercent: 110, duration: 1, ease: "expo.out", stagger: 0.06, delay: 0.35 });
       });
     }
-    if (open) links[0].focus({ preventScroll: true });
-  }
-  burger.addEventListener("click", () => toggle(!menuOpen), { signal });
-  window.addEventListener("resize", () => { if (menuOpen && !small()) toggle(false); }, { signal });
-  document.addEventListener("keydown", event => {
-    if (!menuOpen) return;
-    if (event.key === "Escape") toggle(false);
-    if (event.key !== "Tab") return;
-    const items = [burger, ...links];
-    const index = items.findIndex(el => el === document.activeElement);
-    event.preventDefault();
-    items[(index + (event.shiftKey ? -1 : 1) + items.length) % items.length].focus();
-  }, { signal });
+  });
 
   function anchor(hash: string, smooth = false) {
     const target = document.getElementById(hash.slice(1));
@@ -127,7 +108,6 @@ function mount(root: HTMLElement, reduced: boolean) {
   }
   $$("a").forEach(link => link.addEventListener("click", event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (menuOpen) toggle(false);
     const href = link.getAttribute("href")!;
     if (!href.startsWith("#")) return;
     event.preventDefault();
@@ -434,6 +414,7 @@ function mount(root: HTMLElement, reduced: boolean) {
   return () => {
     controller.abort();
     cancelAnimationFrame(frame);
+    unbindMenu();
     cleanup.forEach(fn => fn());
     curtain?.revert();
     context.revert();
@@ -449,13 +430,6 @@ function mount(root: HTMLElement, reduced: boolean) {
     nav.classList.remove("is-open", "is-solid", "is-light", "away");
     thread.style.removeProperty("transform");
     $("#gesteProg").style.removeProperty("transform");
-    menu.style.removeProperty("clip-path");
-    menu.style.removeProperty("visibility");
-    menu.inert = true;
-    menu.setAttribute("aria-hidden", "true");
-    burger.setAttribute("aria-expanded", "false");
-    burger.setAttribute("aria-label", "Ouvrir le menu");
-    $(".nav__logo").inert = $(".nav__cta").inert = false;
     nav.inert = $("main").inert = $("#footer").inert = false;
     loader.hidden = true;
   };

@@ -3,13 +3,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { prestations, remplissage } from "../../lib/prestations";
-
-const categories = [
-  ["Cils", prestations.Lashes],
-  ["Sourcils", prestations.Brows],
-  ["Semi-permanent", prestations["Semi-permanent"]],
-] as const;
+import Link from "next/link";
+import { categories, lienCategorie, lienReservation, prestations, remplissage } from "../../lib/prestations";
 
 export default function Carte() {
   const [active, select] = useState(0);
@@ -52,7 +47,7 @@ export default function Carte() {
   return (
     <>
       <div className="tabs" ref={tabs} role="tablist" aria-label="La carte">
-        {categories.map(([label, rows], i) => (
+        {categories.map(({ nom: label }, i) => (
           <button key={label} type="button" role="tab" id={`tab-${i}`}
             aria-controls={`panel-${i}`} aria-selected={active === i}
             className={active === i ? "on" : ""} tabIndex={active === i ? 0 : -1}
@@ -68,27 +63,30 @@ export default function Carte() {
               tabs.current!.querySelectorAll("button")[next].focus();
               select(next);
             }}>
-            {label} <sup>{String(rows.length).padStart(2, "0")}</sup>
+            {label} <sup>{String(prestations[label].length).padStart(2, "0")}</sup>
           </button>
         ))}
         <i className="tabs__ink" aria-hidden="true" />
       </div>
       <div className="panels">
-        {categories.map(([label, rows], i) => (
-          <div key={label} role="tabpanel" tabIndex={0} id={`panel-${i}`}
+        {categories.map((categorie, i) => (
+          <div key={categorie.slug} role="tabpanel" tabIndex={0} id={`panel-${i}`}
             ref={active === i ? panel : undefined} aria-labelledby={`tab-${i}`} hidden={active !== i}>
             <ul className="list">
-              {rows.map(([name, duration, price], index) => (
+              {prestations[categorie.nom].map(([name, duration, price], index) => (
                 <li key={name}>
-                  <span className="n">{String(index + 1).padStart(2, "0")}</span>
-                  <h3>{name === remplissage[0]
-                    ? <>Remplissage<small>Cil à cil ou mixte, moins de 3 semaines</small></>
-                    : name}</h3>
-                  <span className="d">{duration.replace("–", " – ")}</span>
-                  <b>{price}</b>
+                  <Link href={lienReservation(name)}>
+                    <span className="n">{String(index + 1).padStart(2, "0")}</span>
+                    <h3>{name === remplissage[0]
+                      ? <>Remplissage<small>Cil à cil ou mixte, moins de 3 semaines</small></>
+                      : name}</h3>
+                    <span className="d">{duration.replace("–", " – ")}</span>
+                    <b>{price}</b>
+                  </Link>
                 </li>
               ))}
             </ul>
+            <Link className="more" href={lienCategorie(categorie)}>Découvrir · {categorie.nom} →</Link>
           </div>
         ))}
       </div>
