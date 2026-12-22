@@ -1,6 +1,36 @@
-.meta, .price { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.meta, .session p, .session small { font-size: 12px; color: var(--muted); }
-.session h2 { margin-block: 8px; font-size: calc(24px * var(--hs)); }
-.session p { font-size: 13px; }
-.price { margin-block: 12px; align-items: center; font-size: 18px; }
-.session small { display: block; margin-top: 8px; text-align: center; }
+.sessions { padding-top: var(--espace); }
+.sessions h2 { margin-bottom: 32px; }
+.sessions > div + div { margin-block: 28px 20px; }
+.sessions p { color: var(--muted); font-size: 15px; }
+.sessions table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.sessions th, .sessions td { padding: 24px 12px; text-align: left; font-weight: 400; }
+.sessions thead th { font-size: 14px; color: var(--muted); padding-block: 12px; }
+.sessions th:first-child { padding-left: 0; }
+.sessions tr > :last-child { padding-right: 0; text-align: right; }
+.sessions tbody tr { border-block: 1px solid var(--soft); }
+.sessions tbody th { width: 24%; font: 400 clamp(28px, 2.4vw, 36px)/1.08 var(--serif); }
+.sessions td span { display: none; }
+.sessions td:nth-last-child(2) { white-space: nowrap; font-weight: 600; }
+.sessions a { white-space: nowrap; min-height: 44px; padding-inline: 20px; }
+@media (max-width: 1059px) {
+  .sessions table, .sessions tbody { display: block; }
+  .sessions thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sessions tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 20px;
+    padding-block: 28px;
+    border-bottom: 0;
+  }
+  .sessions tbody tr:last-child { border-bottom: 1px solid var(--soft); }
+  .sessions tbody th, .sessions td { padding: 0; }
+  .sessions tbody th { width: auto; grid-column: 1/-1; font-size: 36px; }
+  .sessions td span { display: block; font-size: 14px; color: var(--muted); font-weight: 400; }
+}
+@media (max-width: 679px) {
+  .sessions tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .sessions tbody th { font-size: 32px; }
+  .sessions td:nth-last-child(3), .sessions td:last-child { grid-column: 1/-1; text-align: left; }
+  .sessions td:nth-last-child(2) { grid-row: 3; grid-column: 2; }
+}

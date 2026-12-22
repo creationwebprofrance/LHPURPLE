@@ -1,1 +1,28 @@
-.shop { column-gap: 40px; padding-block: 18px 32px; }
+.opening { padding-block: 36px 48px; }
+.opening p { justify-content: center; }
+.opening h1 { text-align: center; font-size: min(14vw, 156px); }
+.tools { position: relative; margin: 0; aspect-ratio: 2.65; }
+.tools img { position: absolute; height: auto; }
+.satin { width: 100%; top: 12%; left: 0; }
+.palette { width: 29%; top: 10%; left: 13%; transform: rotate(9deg); }
+.brush { width: 9.5%; top: 24%; left: 47%; transform: rotate(16deg); }
+.tweezers { width: 30%; top: 9%; right: 9%; transform: rotate(-12deg); }
+.shop {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(336px, 1fr);
+  align-items: start;
+  gap: 64px;
+  padding-block: var(--espace) var(--large);
+}
+@media (max-width: 999px) {
+  .shop { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 679px) {
+  .opening { overflow: clip; padding-bottom: 24px; }
+  .opening h1 { font-size: 17vw; }
+  .tools { margin-top: 20px; aspect-ratio: 1.5; }
+  .satin { width: 156%; left: -28%; top: 16%; }
+  .palette { width: 44%; left: 1%; top: 12%; }
+  .brush { width: 15%; left: 46%; top: 36%; }
+  .tweezers { width: 42%; right: 1%; top: 4%; }
+}

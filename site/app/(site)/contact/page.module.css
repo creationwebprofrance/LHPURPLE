@@ -1,0 +1,38 @@
+.sign {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding-block: 64px var(--large);
+}
+.sign h1 { font-size: min(11vw, 156px); margin-block: 16px 28px; }
+.sign em { display: block; }
+.sign p:nth-of-type(2) { font-size: clamp(18px, 1.6vw, 24px); }
+.sign a { margin-top: 32px; min-height: 60px; padding-inline: 28px; }
+.visit {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 8%;
+  align-items: center;
+  padding-bottom: 48px;
+}
+.room { min-height: 100%; aspect-ratio: 1.1; width: 100%; }
+.room img { object-position: 64% 50%; }
+.hours {
+  width: 100%;
+  margin-block: 32px 24px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.hours tr { border-block: 1px solid var(--line); }
+.hours th { font-weight: 400; text-align: left; }
+.hours th, .hours td { padding: 12px 0; }
+.hours td { text-align: right; white-space: nowrap; }
+.hours [aria-current] { color: var(--accent); background: var(--surface); }
+.hours [aria-current] > * { font-weight: 600; }
+.hours small { display: inline-block; font-weight: 400; margin-left: 12px; }
+@media (max-width: 759px) {
+  .sign { padding-block: 48px 80px; }
+  .sign h1 { font-size: 13vw; }
+  .visit { grid-template-columns: 1fr; gap: 40px; padding-bottom: 0; }
+  .room { grid-row: 2; aspect-ratio: 1.45; }
+}

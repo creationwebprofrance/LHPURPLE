@@ -9,7 +9,7 @@ export default function Panier() {
   const { count, items, mode, change, choose } = useCart();
 
   return (
-    <aside id="panier" className={`card ${styles.cart}`} aria-labelledby="titre-panier" tabIndex={-1}>
+    <aside id="panier" className={styles.cart} aria-labelledby="titre-panier" tabIndex={-1}>
       <div className={styles.row}>
         <h2 id="titre-panier">Panier</h2>
         <span aria-live="polite">{count} article{count > 1 ? "s" : ""}</span>

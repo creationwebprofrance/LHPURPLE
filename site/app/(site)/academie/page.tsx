@@ -1,9 +1,8 @@
-import { Suite, Titre } from "../../Parcours";
+import { Suite } from "../../Parcours";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { instagram } from "../../../lib/contenu";
 import { inscription } from "../../../lib/formations";
-import badge from "../../Badge.module.css";
 import Sessions from "./Sessions";
 import styles from "./page.module.css";
 
@@ -23,43 +22,52 @@ const questions = [
 export default function Academie() {
   return (
     <>
-      <Titre etiquette="Formations · Laurence" titre="Académie" accent="2027" />
-      <div className={styles.hero}>
-        <div className="wrap px">
-          <p>Extensions de cils, browlift et teinture, transmis par Laurence. Guadeloupe, Martinique, Guyane, La Réunion, Sénégal.</p>
-          <div className={`photo ${styles.photo}`}>
-            <Image src="/images/gen-academie.jpg" alt="Session de formation, pratique sur têtes d’entraînement"
-              fill sizes="(min-width: 1200px) 1088px, 100vw" preload />
-          </div>
+      <header className={`wrap px ${styles.opening}`}>
+        <div className={`photo ${styles.training}`}>
+          <Image src="/media/academie.jpg" alt="Table de formation, deux stagiaires s’exercent sur des têtes d’entraînement"
+            fill preload loading="eager" sizes="(max-width: 719px) 94vw, (min-width: 1440px) 648px, 45vw" />
         </div>
-      </div>
+        <div className={styles.program}>
+          <p className="etiquette">Formations · Laurence</p>
+          <h1>Académie <em>2027</em></h1>
+          <p>Extensions de cils, browlift et teinture, transmis par Laurence.</p>
+          <ul aria-label="Territoires">
+            {["Guadeloupe", "Martinique", "Guyane", "La Réunion", "Sénégal"].map(lieu => (
+              <li key={lieu}>{lieu}</li>
+            ))}
+          </ul>
+        </div>
+      </header>
       <div className="clair">
-        <section className={`wrap px ${styles.content}`} aria-label="Sessions et inscription">
+        <div className="wrap px">
           <Sessions />
-          <div className={`grid thirds ${styles.info}`}>
-            <section className="card">
+          <div className={styles.info}>
+            <section>
               <h2>Financement</h2>
-              {funding.map(([name, detail]) => (
-                <div className={styles.row} key={name}><span>{name}</span><span>{detail}</span></div>
-              ))}
+              <dl>
+                {funding.map(([name, detail]) => (
+                  <div key={name}><dt>{name}</dt><dd>{detail}</dd></div>
+                ))}
+              </dl>
             </section>
-            <form className="card" aria-labelledby="questions" aria-disabled="true">
-              <h2 id="questions">Questionnaire d’entrée</h2>
+            <form aria-labelledby="questions" aria-disabled="true">
+              <h2 id="questions">Questionnaire <em>d’entrée</em></h2>
               {questions.map(([label, value]) => (
                 <label key={label}>{label}<select disabled><option>{value}</option></select></label>
               ))}
               <small>{inscription}</small>
             </form>
-            <section className="card">
-              <span className={badge.badge} data-tone="violet">Bientôt</span>
-              <h2>Parcours en ligne</h2>
-              <p>Vidéos, fiches, quiz et devoirs corrigés.</p>
-              <a className="button ghost" href={instagram}>Être prévenue</a>
-            </section>
+          </div>
+        </div>
+        <section className={styles.online}>
+          <div className="wrap px">
+            <h2>Parcours en ligne</h2>
+            <p><strong>Bientôt</strong> · Vidéos, fiches, quiz et devoirs corrigés.</p>
+            <a className="button ghost" href={instagram}>Être prévenue</a>
           </div>
         </section>
       </div>
-      <Suite titre="Une question sur les formations ?" label="Contactez-nous" href="/contact" />
+      <Suite titre={<>Une question sur <em>les formations ?</em></>} label="Contactez-nous" href="/contact" />
     </>
   );
 }

@@ -1,31 +1,58 @@
-.catalogue { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 16px; }
-.catalogue p { font-size: 14px; color: var(--muted); }
-.products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.catalogue { display: grid; gap: 28px; }
+.catalogue p { margin-top: 12px; color: var(--muted); }
+.products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 24px; }
 .products button {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 0;
+  align-items: start;
+  gap: 8px;
   border: 0;
-  background: transparent;
+  padding: 0;
   text-align: left;
-  font-size: 14px;
+  background: transparent;
+  color: var(--ink);
+  opacity: 1;
 }
-.products strong { font-weight: 600; line-height: 1.3; }
-.photo { width: 100%; height: 160px; }
+.photo { width: 100%; aspect-ratio: 5/4; margin-bottom: 8px; }
 .photo img { object-fit: none; }
-.photo span {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  padding: 2px 8px;
-  background: var(--surface);
-  border-radius: var(--br);
-  font-size: 20px;
+.price {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  font-size: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
-.products button:hover .photo span { background: var(--primary); color: var(--primary-ink); }
-.price { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
-
-@media (min-width: 700px) {
-  .products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.products strong { font: 400 clamp(24px, 2.4vw, 36px)/1.08 var(--serif); transition: color .2s; }
+.price span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 24px;
+  line-height: 1;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transition: background-color .2s, color .2s;
+}
+.products button:enabled:is(:hover, :focus-visible) strong { color: var(--accent); }
+.products button:is(:hover, :focus-visible) .price span { background: var(--accent); color: var(--bg); }
+.stock { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.stock::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.stock[data-stock="Épuisé"]::before { background: transparent; border: 1px solid currentColor; }
+@media (max-width: 599px) {
+  .products { gap: 36px 16px; }
+  .photo { aspect-ratio: 4/5; }
+  .price { font-size: 16px; }
 }
