@@ -1,3 +1,4 @@
+export const reservation = "https://lauhpurple.bookinbeautiful.fr/r/4FVSXV";
 export const instagram = "https://www.instagram.com/lhpurple.lashesandbrows/";
 export const description = "Cils, sourcils et semi-permanent à Jarry, Guadeloupe.";
 

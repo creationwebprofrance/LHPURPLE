@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { useCart } from "./boutique/Cart";
+import { useCart } from "./(site)/boutique/Cart";
+import { reservation } from "../lib/contenu";
 import logo from "../public/logo/LH-PURPLE-logo-clair.png";
 import styles from "./Header.module.css";
 
@@ -65,7 +66,7 @@ export default function Header() {
         ) : path === "/academie" ? (
           <Link className={styles.book} href="/espace">Espace élève</Link>
         ) : (
-          <Link className={styles.book} href="/reserver" onClick={() => setOpen(false)}>Réserver</Link>
+          <a className={styles.book} href={reservation} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>Réserver</a>
         )}
       </div>
     </header>
