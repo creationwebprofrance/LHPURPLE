@@ -255,3 +255,14 @@ img { display: block; }
 @media (min-width: 1001px) {
   .nav__links noscript { display: none; }
 }
+
+/* Transition entre les pages (voir Fondu.tsx). L'en-tête, nommé à part, reste au-dessus et ne clignote pas. */
+.nav { view-transition-name: entete; }
+::view-transition-group(entete) { z-index: 1; animation-duration: .4s; }
+::view-transition-old(.page) { animation: page-sort .22s ease-out both; }
+::view-transition-new(.page) { animation: page-entre .55s cubic-bezier(.22,1,.36,1) .2s both; }
+@keyframes page-sort { to { opacity: 0; } }
+@keyframes page-entre { from { opacity: 0; transform: translateY(18px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
