@@ -36,7 +36,7 @@ Le fond glisse d'une teinte à l'autre au fil des sections. L'en-tête prend la 
 La caméra ne bouge qu'entre deux arrêts : rien ne bouge derrière un texte en cours de lecture.
 À chaque arrêt, l'image du film laisse place à l'original en 2720 × 1530 ; pendant les mouvements, les images gardent la définition des vidéos (1080p).
 
-Sur téléphone et tablette tenus debout, la mise en scène est différente : la vue large devient un travelling dans la pièce (table, néon, lit), puis l'image occupe le haut de l'écran et le texte vient dessous, sur son propre fond.
+Sur téléphone et tablette tenus debout, la mise en scène est différente : la pièce se parcourt en glissant le doigt à gauche et à droite (table, néon, lit), puis l'image occupe le haut de l'écran et le texte vient dessous, sur son propre fond.
 
 - `src/visit.js` : position du film selon le défilement, dessin, repères, plongée au clic.
 - `scripts/visit.mjs` (`npm run visit`) : fabrique `public/visit/` depuis `raw/salon/`. Les nombres d'images (`CLIP`) et les cadrages des images de téléphone (`CUT`) doivent rester les mêmes dans les deux fichiers.

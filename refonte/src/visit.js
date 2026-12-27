@@ -7,7 +7,7 @@
 //   3 → 4  pan along the same wall, table → neon      (pano_neon)
 // At each stop the film gives way to the original 2.7K picture (still_*), much finer than a frame.
 // A phone has its own staging : the picture sits in the upper part of the screen above the text,
-// and the wide view becomes a slow pan across the room.
+// and the room is explored by hand : a swipe left or right turns the camera from one zone to the next.
 // It only moves in the gaps between two stops, so nothing moves behind a text being read.
 import gsap from 'gsap'
 
@@ -20,8 +20,13 @@ const mix = (a, b, k) => a + (b - a) * k
 const RATIO = 16 / 9
 const CROP = 0.75 / RATIO            // width of the phone crop, in picture widths
 const CUT = { a: [0.5, 0.548], b: [0.68, 0.62] } // centre of the phone crops, start and end of each clip (see visit.mjs)
-// the pan across the room on a phone : [progress of the stop, centre of the view]
-const PAN = [[0, 0.548], [0.06, 0.548], [0.32, 0.17], [0.44, 0.17], [0.62, 0.54], [0.72, 0.54], [0.94, 0.7], [1, 0.7]]
+// the zones of the room on a phone, from left to right : where the view is centred for each
+const ZONES = [
+  { go: '#academie', c: 0.21, label: "Découvrir l'académie" },
+  { go: '#studio', c: 0.548, label: 'Découvrir le studio' },
+  { go: '#carte', c: 0.72, label: 'Voir les prestations' },
+]
+const LEAVE = 0.68 // the approach to the bed was filmed from here
 const OVERLAP = 0.4                  // of the two pictures in a panorama
 const FOCAL = { door: 0.5, salon: 0.548, bed: 0.62, table: 0.2, neon: 0.735 } // what a narrow screen must keep in view
 const DOORS_OPEN = 0.36              // film position where the doors have finished opening
@@ -134,13 +139,12 @@ export function createVisit(lenis) {
     return 4
   }
 
+  const turn = { c: ZONES[1].c, held: false }
   // where the view is centred in the wide picture, on a phone
   function panAt(y) {
+    // the visitor's own choice, until the scroll moves on towards the bed
     const p = clamp(0, 1, (y - keys[1][0]) / (keys[1][1] - keys[1][0]))
-    let k = 1
-    while (k < PAN.length - 1 && p > PAN[k][0]) k++
-    const [p0, c0] = PAN[k - 1], [p1, c1] = PAN[k]
-    return mix(c0, c1, smooth((p - p0) / (p1 - p0)))
+    return mix(turn.c, LEAVE, smooth((p - 0.5) / 0.45))
   }
 
   /* ---------- drawing ---------- */
@@ -148,11 +152,12 @@ export function createVisit(lenis) {
   let box = 1, rise = 0, pan = 0.548, small = 0.62, start = 0.47 // start : where the text begins, in screen heights
   function frame(f) {
     if (!phone) return
-    const at = (k) => (k < 1 ? mix(0.9, 1, smooth((k - DOORS_OPEN) / 0.4)) : k < 2 ? mix(1, small, smooth((k - 1.35) / 0.65)) : mix(small, Math.max(small, 0.8), Math.sin(Math.PI * (k - Math.floor(k))) ** 2))
+    const at = (k) => (k < 1 ? mix(Math.max(0.9, small), small, smooth((k - 0.45) / 0.55)) : k < 2 ? small : mix(small, Math.max(small, 0.8), Math.sin(Math.PI * (k - Math.floor(k))) ** 2))
     box = Math.min(1, at(f))
     // the picture is lifted until its subject clears the text : the heads on the table, then the neon
     const table = 0.902 * small - start + 0.015, neon = Math.min(0.769 * small - start + 0.05, 0.225 * small - 0.075)
-    rise = f < 2 ? 0 : f < 3 ? table * smooth(f - 2) : mix(table, neon, smooth(f - 3))
+    const room = clamp(0, 0.16, small - 0.64)
+    rise = f < 1 ? room * smooth((f - 0.45) / 0.55) : f < 2 ? room * (1 - smooth(f - 1)) : f < 3 ? table * smooth(f - 2) : mix(table, neon, smooth(f - 3))
   }
   const look = { x: 0, y: 0, tx: 0, ty: 0 }
   let jumpFx = null
@@ -212,7 +217,7 @@ export function createVisit(lenis) {
     const ok = drawAt(f, zoom)
     // the lower edge of the picture melts into the page
     if (box < 1) {
-      const end = (box - rise) * canvas.height, deep = canvas.height * 0.2
+      const end = (box - rise) * canvas.height, deep = canvas.height * (0.14 + 0.06 * clamp(0, 1, f - 1))
       const g = ctx.createLinearGradient(0, end - deep, 0, end)
       g.addColorStop(0, 'rgba(11,10,12,0)')
       g.addColorStop(0.55, 'rgba(11,10,12,.62)')
@@ -243,21 +248,77 @@ export function createVisit(lenis) {
 
   /* ---------- the room as a menu ---------- */
   let hudOn = false
-  const zones = $$('.hud__nav button', hud)
-  // on a phone the markers ride on the picture while the camera pans, each one lit when it is in view
+  const tabs = $$('.hud__nav button', hud), enter = $('#hudGo'), enterText = $('span', enter)
+  let zone = -1
+  const nearestZone = (c) => ZONES.reduce((b, z, k) => (Math.abs(z.c - c) < Math.abs(ZONES[b].c - c) ? k : b), 0)
+  // width of the whole picture on the phone's screen
+  const roomWidth = () => canvas.clientHeight * box * ZOOM * RATIO
+  // the markers ride on the picture ; the zone the camera faces is the one named, here and in the panel below
   function ridePins() {
-    const cw = canvas.clientWidth, ch = canvas.clientHeight, h = ch * ZOOM, w = h * RATIO, half = cw / 2 / w
+    const cw = canvas.clientWidth, ch = canvas.clientHeight, w = roomWidth(), h = w / RATIO, half = cw / 2 / w
     const c = clamp(half, 1 - half, pan)
-    let best = pins[0], gap = 1
     pins.forEach((p) => {
       const x = cw / 2 + ((p.dataset.mx || p.dataset.x) - c) * w, off = Math.abs(x / cw - 0.5)
       p.style.left = x + 'px'
-      p.style.top = (ch - h) / 2 + p.dataset.my * h + 'px'
-      p.style.opacity = 1 - smooth((off - 0.22) / 0.16)
-      p.style.visibility = off > 0.37 ? 'hidden' : 'inherit'
-      if (off < gap) { gap = off; best = p }
+      p.style.top = (box === 1 ? (ch - h) / 2 : -rise * ch) + p.dataset.my * h + 'px'
+      p.style.opacity = 1 - smooth((off - 0.36) / 0.1)
+      p.style.visibility = off > 0.45 ? 'hidden' : 'inherit'
     })
-    zones.forEach((z) => z.classList.toggle('on', gap < 0.3 && z.dataset.go === best.dataset.go))
+    const now = nearestZone(pan)
+    if (now === zone) return
+    zone = now
+    const z = ZONES[zone]
+    pins.forEach((p) => p.classList.toggle('is-near', p.dataset.go === z.go))
+    tabs.forEach((t) => { t.classList.toggle('on', t.dataset.go === z.go); t.setAttribute('aria-pressed', t.dataset.go === z.go) })
+    enter.dataset.go = z.go
+    enterText.textContent = z.label
+  }
+  let nudge = null
+  function turnTo(k, duration = 0.9) {
+    nudge?.kill()
+    gsap.to(turn, { c: ZONES[clamp(0, ZONES.length - 1, k)].c, duration: reduced ? 0 : duration, ease: 'power3.out', overwrite: true })
+  }
+  if (phone) {
+    // vertical moves stay with the browser (touch-action: pan-y), horizontal ones turn the camera
+    let from = null, moved = false
+    hud.addEventListener('pointerdown', (e) => {
+      moved = false // a touch swipe sends no click : the next tap must not be taken for its end
+      if (!hudOn || e.target.closest('.hud__foot')) return
+      nudge?.kill()
+      gsap.killTweensOf(turn)
+      moved = false
+      from = { id: e.pointerId, x: e.clientX, c: turn.c, zone: nearestZone(turn.c), lastX: e.clientX, t: e.timeStamp, v: 0 }
+    })
+    hud.addEventListener('pointermove', (e) => {
+      if (!from || e.pointerId !== from.id) return
+      const dx = e.clientX - from.x
+      if (!moved && Math.abs(dx) > 8) {
+        moved = turn.held = true
+        hud.setPointerCapture(e.pointerId)
+        hud.classList.add('was-turned')
+      }
+      if (!moved) return
+      const dt = Math.max(1, e.timeStamp - from.t)
+      from.v = from.v * 0.6 + ((e.clientX - from.lastX) / dt) * 0.4
+      from.lastX = e.clientX
+      from.t = e.timeStamp
+      // past the last wall the picture resists instead of stopping dead
+      const c = from.c - dx / roomWidth(), a = ZONES[0].c, b = ZONES[ZONES.length - 1].c
+      turn.c = c < a ? a - (a - c) * 0.25 : c > b ? b + (c - b) * 0.25 : c
+    })
+    const release = (e) => {
+      if (!from || e.pointerId !== from.id) return
+      const flick = Math.abs(from.v) > 0.35 ? -Math.sign(from.v) : 0
+      const near = nearestZone(turn.c)
+      // a quick flick always reaches the next zone, a slow drag settles on the closest
+      turnTo(flick && near === from.zone ? near + flick : near, 0.75)
+      from = null
+      turn.held = false
+    }
+    hud.addEventListener('pointerup', release)
+    hud.addEventListener('pointercancel', release)
+    // the end of a swipe is not a tap on a marker
+    hud.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false } }, true)
   }
   function placePins() {
     if (phone) return ridePins()
@@ -275,7 +336,16 @@ export function createVisit(lenis) {
     hudOn = on
     hud.classList.toggle('on', on)
     hud.inert = !on
-    if (on && phone) ridePins()
+    if (on && phone) {
+      ridePins()
+      // once, the camera sways a little : the room can be turned
+      if (!nudge && !reduced && !hud.classList.contains('was-turned')) {
+        nudge = gsap.timeline({ delay: 0.7 })
+          .to(turn, { c: '-=0.07', duration: 0.8, ease: 'sine.inOut' })
+          .to(turn, { c: '+=0.12', duration: 1.1, ease: 'sine.inOut' })
+          .to(turn, { c: ZONES[1].c, duration: 0.9, ease: 'sine.inOut' })
+      }
+    }
     if (!on) spot.classList.remove('on')
   }
   hud.inert = true
@@ -314,8 +384,13 @@ export function createVisit(lenis) {
     cur = reduced || Math.abs(to - cur) < 0.0004 ? to : cur + (to - cur) * (1 - Math.exp(-dt / 110))
     if (phone) {
       const wide = panAt(y), was = pan
-      pan = reduced || Math.abs(wide - pan) < 0.0003 ? wide : pan + (wide - pan) * (1 - Math.exp(-dt / 110))
-      if (pan !== was) { dirty = true; if (hudOn) ridePins() }
+      // under the finger the picture follows at once, otherwise it glides
+      pan = reduced || turn.held || Math.abs(wide - pan) < 0.0003 ? wide : pan + (wide - pan) * (1 - Math.exp(-dt / 110))
+      if (pan !== was) dirty = true
+      if (hudOn) ridePins()
+      // coming back into the room, the camera faces the side one comes from
+      else if (!turn.held && cur > 1.05) turn.c = ZONES[2].c
+      else if (!turn.held && cur < 0.9) turn.c = ZONES[1].c
     }
     look.x += (look.tx - look.x) * 0.06
     look.y += (look.ty - look.y) * 0.06
@@ -373,6 +448,11 @@ export function createVisit(lenis) {
     ctx.globalAlpha = 1
   }
   $$('[data-go]', hud).forEach((b) => b.addEventListener('click', () => {
+    // on a phone the three buttons turn the camera, the main one goes in
+    if (phone && tabs.includes(b)) {
+      hud.classList.add('was-turned')
+      return turnTo(ZONES.findIndex((z) => z.go === b.dataset.go))
+    }
     const pin = b.classList.contains('pin') ? b : pins.find((p) => p.dataset.go === b.dataset.go)
     const hidden = pin.hidden || pin.style.visibility === 'hidden'
     // the bed has a real filmed approach : simply let it play

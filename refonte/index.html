@@ -56,16 +56,18 @@
 
       <!-- Le salon : le décor sert de menu -->
       <div class="hud" id="hud">
-        <button type="button" class="pin" data-go="#carte" data-x=".70" data-y=".765" data-my=".665"><i></i><span><b>Les prestations</b><small>Cils, sourcils, semi-permanent</small></span></button>
-        <button type="button" class="pin" data-go="#academie" data-x=".19" data-y=".725" data-mx=".17" data-my=".45"><i></i><span><b>L'académie</b><small>Formations et dates</small></span></button>
+        <button type="button" class="pin" data-go="#carte" data-x=".70" data-y=".765" data-mx=".72" data-my=".60"><i></i><span><b>Les prestations</b><small>Cils, sourcils, semi-permanent</small></span></button>
+        <button type="button" class="pin" data-go="#academie" data-x=".19" data-y=".725" data-mx=".20" data-my=".42"><i></i><span><b>L'académie</b><small>Formations et dates</small></span></button>
         <button type="button" class="pin" data-go="#studio" data-x=".50" data-y=".665" data-mx=".535" data-my=".635"><i></i><span><b>Le studio</b><small>L'équipe, l'adresse</small></span></button>
+        <p class="hud__hint" aria-hidden="true"><i>←</i>Glissez pour faire le tour<i>→</i></p>
         <div class="hud__foot">
           <p class="hud__title">Vous êtes <em>au salon.</em></p>
           <nav class="hud__nav" aria-label="Zones du salon">
-            <button type="button" data-go="#carte">Prestations</button>
             <button type="button" data-go="#academie">Académie</button>
             <button type="button" data-go="#studio">Studio</button>
+            <button type="button" data-go="#carte">Prestations</button>
           </nav>
+          <button type="button" class="btn hud__go" id="hudGo" data-go="#studio"><span>Découvrir le studio</span><b aria-hidden="true">→</b></button>
         </div>
       </div>
 

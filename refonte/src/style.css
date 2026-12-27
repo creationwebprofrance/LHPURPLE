@@ -137,6 +137,8 @@ h2 em{color:var(--accent,var(--violet))}
 .hud__nav{display:none;gap:8px}
 .hud__nav button{flex:1;padding:13px 10px;border:1px solid rgba(242,238,244,.4);border-radius:99px;font-size:15px;background:rgba(11,10,12,.5)}
 
+.hud__hint,.hud__go{display:none}
+
 /* the texts : on the dark side of the picture */
 .stop--text{--accent:var(--violet);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(20px,2.4vw,34px);min-height:100vh;padding:clamp(96px,12vh,130px) var(--pad) clamp(60px,8vh,90px)}
 .stop--text>*{width:min(100%,45vw)}
@@ -166,11 +168,23 @@ h2 em{color:var(--accent,var(--violet))}
 .is-phone .travel{height:38vh}
 .is-phone .travel--in{height:115vh}
 .is-phone .travel--out{height:30vh}
-.is-phone .stop--salon{height:330vh}
+.is-phone .stop--salon{height:220vh}
 .is-phone .stop--text{min-height:0;justify-content:flex-start;--at:calc(var(--start,47)*1vh);padding-top:var(--at);padding-bottom:22vh;
   background:linear-gradient(180deg,transparent 0,transparent calc(var(--at) - 15vh),rgba(11,10,12,.7) calc(var(--at) - 3vh),var(--ink) calc(var(--at) + 11vh),var(--ink) calc(100% - 22vh),transparent)}
 .is-phone .shade--door{background:linear-gradient(180deg,rgba(11,10,12,.35),transparent 14%,transparent 50%,rgba(11,10,12,.9) 86%)}
+/* the room is turned by hand : the finger may start anywhere on the picture */
+.is-phone .hud.on{pointer-events:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.is-phone .hud button{touch-action:pan-y}
+.is-phone .hud__foot{gap:14px;bottom:24px}
+.is-phone .hud__go{display:flex;justify-content:space-between;width:100%;text-align:left}
+.is-phone .hud__hint{position:absolute;left:0;right:0;bottom:232px;display:flex;justify-content:center;align-items:center;gap:12px;font-size:14px;color:rgba(242,238,244,.86);pointer-events:none;transition:opacity .6s}
+.hud__hint i{font-style:normal;color:var(--lilac)}
+.is-phone .hud.was-turned .hud__hint{opacity:0}
 .is-phone .pin{display:flex;flex-direction:column;gap:10px;text-align:center;transform:translate(-50%,-22px)}
+/* only the zone in front of the camera is named */
+.is-phone .pin span{opacity:0;transition:opacity .4s}
+.is-phone .pin.is-near span{opacity:1}
+.is-phone .pin.is-near i{background:var(--violet);border-color:var(--violet);color:var(--ink)}
 .is-phone .pin b{font-size:23px;white-space:nowrap}
 .is-phone .pin small{white-space:nowrap}
 .hud__nav button{transition:background .5s,color .5s,border-color .5s}
