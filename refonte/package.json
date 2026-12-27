@@ -7,7 +7,8 @@
     "dev": "vite --port 5176",
     "build": "vite build",
     "preview": "vite preview",
-    "media": "node scripts/media.mjs"
+    "media": "node scripts/media.mjs",
+    "visit": "node scripts/visit.mjs"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",

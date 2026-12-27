@@ -6,6 +6,7 @@ import '@fontsource-variable/instrument-sans'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import { createVisit } from './visit.js'
 
 // the page always opens on the hero, never where the last visit stopped
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
@@ -26,13 +27,19 @@ lenis.stop()
 lenis.on('scroll', ScrollTrigger.update)
 gsap.ticker.add((t) => lenis.raf(t * 1000))
 gsap.ticker.lagSmoothing(0)
+const visit = createVisit(lenis)
 const easeOut = (t) => 1 - Math.pow(1 - t, 4)
 $$('a[href^="#"]').forEach((a) =>
   a.addEventListener('click', (e) => {
     const id = a.getAttribute('href')
     if (id.length < 2) return
     e.preventDefault()
-    const go = () => lenis.scrollTo(id === '#top' ? 0 : id, { duration: 1.8, easing: easeOut, offset: id === '#top' ? 0 : -20 })
+    // a zone of the salon is reached by the camera, the rest of the page by scrolling
+    const go = () => {
+      const inside = scrollY < $('#visit').offsetHeight - innerHeight
+      if (visit.contains(id) && inside) visit.jump(id)
+      else lenis.scrollTo(id === '#top' ? 0 : id, { duration: 1.8, easing: easeOut })
+    }
     if (menuOpen) closeMenu().then(go)
     else go()
   })
@@ -75,49 +82,37 @@ function closeMenu() {
   burger.setAttribute('aria-expanded', 'false')
   menu.setAttribute('aria-hidden', 'true')
   lenis.start()
-  return gsap.to(menu, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'expo.inOut', onComplete: () => gsap.set(menu, { visibility: 'hidden' }) }).then()
+  return gsap.to(menu, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'expo.inOut', onComplete: () => { gsap.set(menu, { visibility: 'hidden' }); dispatchEvent(new Event('menu:closed')) } }).then()
 }
 burger.addEventListener('click', () => (menuOpen ? closeMenu() : openMenu()))
 
-/* ---------- opening : a liner stroke is drawn while the page loads,
-   then the screen opens along it, like an eyelid, onto the film ---------- */
-const video = $('#heroVideo')
+/* ---------- opening : the name while the first pictures load, then the doors open ---------- */
 {
-  const line = $('#loaderLine')
-  const poster = new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = '/media/hero_poster.jpg' })
-  const ready = Promise.all([document.fonts.ready, poster, new Promise((r) => setTimeout(r, 1600))])
-  gsap.set('.hero__title .line > span', { yPercent: 115 })
-  gsap.set('.hero .reveal', { y: 24, opacity: 0 })
-  gsap.fromTo('#loaderBrand', { opacity: 0, letterSpacing: '0.75em' }, { opacity: 1, letterSpacing: '0.34em', duration: 2, ease: 'expo.out' })
-  gsap.fromTo('#loaderCap', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', delay: 0.5 })
-  // the stroke follows the loading, it never claims to be done before the page is
-  gsap.fromTo(line, { scaleX: 0 }, { scaleX: 0.82, duration: 1.6, ease: 'power2.inOut' })
-  ready.then(() => gsap.to(line, { scaleX: 1, duration: 0.45, ease: 'power2.out', overwrite: true, onComplete: open }))
-  function open() {
-    video.play().catch(() => {})
-    const tl = gsap.timeline({ defaults: { ease: 'expo.inOut' } })
-    tl.to('#loaderBrand, #loaderCap', { opacity: 0, y: (i) => (i ? 14 : -14), duration: 0.5, ease: 'power2.in' })
-      // the stroke runs out to both edges, then the two lids part along it
-      .to(line, { scaleX: () => innerWidth / line.offsetWidth, duration: 0.9 }, 0.2)
-      .to('.loader__lid--top', { yPercent: -100, duration: 1.4 }, 0.95)
-      .to('.loader__lid--bot', { yPercent: 100, duration: 1.4 }, 0.95)
-      .to(line, { opacity: 0, duration: 0.5, ease: 'power2.out' }, 1.05)
-      .fromTo('.hero__media', { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'expo.out' }, 0.95)
-      .to('.hero__title .line > span', { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: 0.1 }, 1.5)
-      .to('.hero .reveal', { y: 0, opacity: 1, duration: 1.2, ease: 'expo.out', stagger: 0.08 }, 1.75)
-      .add(() => { $('#loader').remove(); lenis.start(); navAuto() }, 2.2)
-    gsap.from(nav, { yPercent: -120, duration: 1.2, ease: 'expo.out', delay: 1.7 })
-  }
+  const line = $('#loaderLine'), loader = $('#loader')
+  const title = '.hero__title .line > span'
+  gsap.set(title, { yPercent: 115 })
+  gsap.set('.stop--door .intro', { y: 24, opacity: 0 })
+  gsap.set(nav, { yPercent: -120 })
+  gsap.fromTo('#loaderBrand', { opacity: 0, letterSpacing: '0.6em' }, { opacity: 1, letterSpacing: '0.34em', duration: 1.6, ease: 'expo.out' })
+  // the stroke is the real loading progress ; a slow network never locks the page
+  const pictures = visit.load((p) => gsap.to(line, { scaleX: p, duration: 0.4, ease: 'power2.out', overwrite: true }))
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+  Promise.all([document.fonts.ready, wait(1100), Promise.race([pictures, wait(9000)])]).then(() => {
+    visit.loadRest().then(() => dispatchEvent(new Event('visit:loaded')))
+    gsap.timeline()
+      .to('#loaderBrand, .loader__line', { opacity: 0, duration: 0.5, ease: 'power2.in' }, 0.25)
+      .to(loader, { opacity: 0, duration: 1.2, ease: 'power2.inOut' }, 0.6)
+      .add(() => visit.open(), 1.3)
+      .to(title, { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: 0.12 }, 1.9)
+      .to('.stop--door .intro', { y: 0, opacity: 1, duration: 1.2, ease: 'expo.out', stagger: 0.1 }, 2.3)
+      .to(nav, { yPercent: 0, duration: 1.2, ease: 'expo.out' }, 2.1)
+      .add(() => { loader.remove(); lenis.start() }, 2)
+      .add(navAuto, 3.4)
+  })
 }
-// the film only plays while it can be seen
-new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause())).observe($('#hero'))
 
-/* ---------- hero : the film and the title drift apart on scroll ---------- */
-{
-  const st = { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
-  gsap.to('.hero__media', { yPercent: 18, ease: 'none', scrollTrigger: st })
-  gsap.to('.hero__inner', { yPercent: -14, opacity: 0.2, ease: 'none', scrollTrigger: st })
-}
+/* ---------- the entrance : the words step aside as you walk in ---------- */
+gsap.to('.stop--door > *', { opacity: 0, y: -60, ease: 'none', scrollTrigger: { trigger: '.stop--door', start: 'top top', end: '55% top', scrub: true } })
 
 /* ---------- headings : the lines rise, text fades up ---------- */
 $$('h2').forEach((h) => {
@@ -126,7 +121,6 @@ $$('h2').forEach((h) => {
   gsap.from(spans, { yPercent: 115, duration: 1.3, ease: 'expo.out', stagger: 0.09, scrollTrigger: { trigger: h, start: 'top 86%' } })
 })
 $$('.reveal').forEach((el) => {
-  if (el.closest('.hero')) return
   gsap.from(el, { y: 28, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } })
 })
 
@@ -164,7 +158,8 @@ $$('.reveal').forEach((el) => {
   // load in a spread order, so any scroll position has a frame close by
   const queue = []
   for (let step = 32; step >= 1; step >>= 1) for (let i = 0; i < N; i += step) if (!queue.includes(i)) queue.push(i)
-  addEventListener('load', () => queue.forEach((i, k) => setTimeout(() => load(i), 400 + k * 14)))
+  // after the salon, so the opening never waits for a section further down
+  addEventListener('visit:loaded', () => queue.forEach((i, k) => setTimeout(() => load(i), 400 + k * 14)))
   const size = () => {
     const d = Math.min(devicePixelRatio, 2)
     canvas.width = canvas.clientWidth * d
@@ -283,10 +278,6 @@ $$('.reveal').forEach((el) => {
   })
 }
 
-/* ---------- studio : the picture drifts inside its frame ---------- */
-gsap.fromTo('.studio__img img', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.studio', start: 'top bottom', end: 'bottom top', scrub: true } })
-gsap.fromTo('.studio__img', { clipPath: 'inset(12% 8% 12% 8%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: '.studio', start: 'top bottom', end: 'top 25%', scrub: true } })
-
 /* ---------- triptych : each picture opens from a horizontal line, like a look ---------- */
 $$('.panel').forEach((p, k) => {
   const st = { trigger: p, start: `top ${92 - k * 4}%`, end: `top ${42 - k * 4}%`, scrub: true }
@@ -296,8 +287,6 @@ $$('.panel').forEach((p, k) => {
 })
 
 /* ---------- académie ---------- */
-gsap.fromTo('.academy__img', { clipPath: 'inset(16% 12% 16% 12%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: '.academy__img', start: 'top bottom', end: 'top 30%', scrub: true } })
-gsap.fromTo('.academy__img img', { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.academy__img', start: 'top bottom', end: 'bottom top', scrub: true } })
 gsap.from('.sessions li', { y: 30, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.09, scrollTrigger: { trigger: '.sessions', start: 'top 85%' } })
 
 /* ---------- avis : one at a time, word by word ---------- */
@@ -331,8 +320,8 @@ gsap.from('.sessions li', { y: 30, opacity: 0, duration: 1.1, ease: 'expo.out', 
 /* ---------- the page colour : it glides from one section's tone to the next ---------- */
 {
   const tones = [
-    ['.hero', '#0b0a0c'], ['.manifesto', '#0b0a0c'], ['.geste', '#0b0a0c'], ['.carte', '#f2eef4'], ['.detail', '#0b0a0c'],
-    ['.studio', '#151317'], ['.triptych', '#151317'], ['.academy', '#ece6f1'], ['.reviews', '#0b0a0c'], ['.book', '#0b0a0c'],
+    ['.visit', '#0b0a0c'], ['.manifesto', '#0b0a0c'], ['.geste', '#0b0a0c'], ['.detail', '#0b0a0c'],
+    ['.triptych', '#ece6f1'], ['.reviews', '#0b0a0c'], ['.book', '#0b0a0c'],
   ].map(([s, bg]) => {
     const n = parseInt(bg.slice(1), 16), lum = ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255
     return { el: $(s), bg, lum, fg: lum > 0.5 ? '#0b0a0c' : '#f2eef4' }
@@ -366,6 +355,7 @@ gsap.from('.sessions li', { y: 30, opacity: 0, duration: 1.1, ease: 'expo.out', 
   paint()
   lenis.on('scroll', paint)
   addEventListener('resize', paint)
+  addEventListener('menu:closed', paint)
 }
 
 addEventListener('load', () => ScrollTrigger.refresh())

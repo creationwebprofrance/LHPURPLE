@@ -7,25 +7,21 @@
   <meta name="description" content="LH Purple, studio et académie du regard à Jarry (Guadeloupe) : extensions de cils, rehaussement, brow lift, microblading et maquillage semi-permanent." />
   <meta name="theme-color" content="#0b0a0c" />
   <link rel="icon" href="/media/logo.png" />
-  <link rel="preload" as="image" href="/media/hero_poster.jpg" />
+  <link rel="preload" as="image" href="/visit/d_a000.webp" media="(min-aspect-ratio: 3/4)" />
+  <link rel="preload" as="image" href="/visit/m_a000.webp" media="(max-aspect-ratio: 3/4)" />
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
-  <!-- Ouverture : un trait d'eye-liner se tire pendant le chargement, puis l'écran s'ouvre comme une paupière -->
+  <!-- Ouverture : le nom, et un trait qui suit le vrai chargement des premières images -->
   <div class="loader" id="loader" role="progressbar" aria-label="Chargement">
-    <div class="loader__lid loader__lid--top"></div>
-    <div class="loader__lid loader__lid--bot"></div>
-    <div class="loader__mid">
-      <p class="loader__brand" id="loaderBrand">LH Purple</p>
-      <i class="loader__line" id="loaderLine"></i>
-      <p class="loader__cap" id="loaderCap">Studio &amp; académie du regard</p>
-    </div>
+    <p class="loader__brand" id="loaderBrand">LH Purple</p>
+    <i class="loader__line"><b id="loaderLine"></b></i>
   </div>
 
   <header class="nav" id="nav">
     <a href="#top" class="nav__logo" aria-label="LH Purple, retour en haut"><img class="nav__logo-light" src="/media/logo.png" alt="LH Purple" /><img class="nav__logo-dark" src="/media/logo-dark.png" alt="" /></a>
     <nav class="nav__links" aria-label="Navigation">
-      <a href="#carte">La carte</a>
+      <a href="#carte">Prestations</a>
       <a href="#studio">Le studio</a>
       <a href="#academie">L'académie</a>
       <a href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener" class="nav__cta">Réserver</a>
@@ -36,7 +32,7 @@
 
   <div class="menu" id="menu" aria-hidden="true">
     <ol>
-      <li><a href="#carte"><span>01</span>La carte</a></li>
+      <li><a href="#carte"><span>01</span>Prestations</a></li>
       <li><a href="#studio"><span>02</span>Le studio</a></li>
       <li><a href="#academie"><span>03</span>L'académie</a></li>
       <li><a href="#reserver"><span>04</span>Nous trouver</a></li>
@@ -45,24 +41,89 @@
   </div>
 
   <main class="content" id="top">
-    <!-- HERO : la vidéo plein cadre, la phrase en très grand -->
-    <section class="hero" id="hero">
-      <div class="hero__media">
-        <video id="heroVideo" src="/media/hero.mp4" poster="/media/hero_poster.jpg" muted loop playsinline preload="auto"></video>
+    <!-- LA VISITE : un seul plan continu. Les portes s'ouvrent, on entre, puis chaque zone du salon est une rubrique.
+         La scène (canvas) reste fixe derrière ; les textes défilent devant et la caméra n'avance qu'entre deux arrêts. -->
+    <section class="visit" id="visit">
+      <div class="visit__stage" id="stage">
+        <canvas id="film" role="img" aria-label="Visite du salon LH Purple : l'entrée, le lit de pose, la table de formation et l'enseigne néon"></canvas>
+        <i class="shade shade--door" data-shade="door"></i>
+        <i class="shade shade--salon" data-shade="salon"></i>
+        <i class="shade shade--left" data-shade="left"></i>
+        <i class="shade shade--right" data-shade="right"></i>
+        <i class="shade shade--spot" id="spot"></i>
+        <i class="shade shade--out" data-shade="out"></i>
       </div>
-      <div class="hero__veil"></div>
 
-
-      <div class="hero__inner">
-        <p class="eyebrow reveal"><span class="dot"></span> Cils · Sourcils · Semi-permanent</p>
-        <h1 class="hero__title">
-          <span class="line"><span>Votre regard,</span></span>
-          <span class="line"><span><em>tout en douceur.</em></span></span>
-        </h1>
-        <div class="hero__foot">
-          <p class="reveal">Studio et académie à Jarry, Guadeloupe.<br />Dix ans d'expertise du regard.</p>
-          <a class="btn reveal" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener"><span>Prendre rendez-vous</span><b aria-hidden="true">→</b></a>
+      <!-- Le salon : le décor sert de menu -->
+      <div class="hud" id="hud">
+        <button type="button" class="pin" data-go="#carte" data-x=".70" data-y=".765"><i></i><span><b>Les prestations</b><small>Cils, sourcils, semi-permanent</small></span></button>
+        <button type="button" class="pin" data-go="#academie" data-x=".19" data-y=".725"><i></i><span><b>L'académie</b><small>Formations et dates</small></span></button>
+        <button type="button" class="pin" data-go="#studio" data-x=".50" data-y=".665"><i></i><span><b>Le studio</b><small>L'équipe, l'adresse</small></span></button>
+        <div class="hud__foot">
+          <p class="hud__title">Vous êtes <em>au salon.</em></p>
+          <nav class="hud__nav" aria-label="Zones du salon">
+            <button type="button" data-go="#carte">Prestations</button>
+            <button type="button" data-go="#academie">Académie</button>
+            <button type="button" data-go="#studio">Studio</button>
+          </nav>
         </div>
+      </div>
+
+      <div class="visit__flow">
+        <div class="stop stop--door" id="hero">
+          <h1 class="hero__title">
+            <span class="line"><span>Votre regard,</span></span>
+            <span class="line"><span><em>tout en douceur.</em></span></span>
+          </h1>
+          <div class="hero__foot">
+            <p class="intro">Cils, sourcils et semi-permanent à Jarry, Guadeloupe.</p>
+            <a class="btn intro" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener"><span>Prendre rendez-vous</span><b aria-hidden="true">→</b></a>
+          </div>
+        </div>
+        <div class="travel travel--in"></div>
+        <div class="stop stop--salon" id="salon"></div>
+        <div class="travel"></div>
+
+        <!-- LE LIT : les vrais tarifs -->
+        <section class="stop stop--text carte" id="carte">
+          <h2><span class="line"><span>Trois savoir-faire,</span></span><span class="line"><span><em>un seul regard.</em></span></span></h2>
+      <div class="tabs" id="tabs" role="tablist">
+        <button type="button" role="tab" class="on" data-cat="cils" aria-selected="true">Cils <sup>08</sup></button>
+        <button type="button" role="tab" data-cat="sourcils" aria-selected="false">Sourcils <sup>04</sup></button>
+        <button type="button" role="tab" data-cat="semi" aria-selected="false">Semi-permanent <sup>05</sup></button>
+        <i class="tabs__ink" id="tabsInk"></i>
+      </div>
+      <ul class="list" id="list" aria-live="polite"></ul>
+          <div class="carte__foot">
+            <a class="btn" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener"><span>Réserver en ligne</span><b aria-hidden="true">→</b></a>
+            <p>Un doute ? Le rendez-vous conseil coûte 10 €, déduits ensuite de la prestation. Remplissage : au moins 40 à 50 % des extensions encore en place, et les poses réalisées ailleurs ne sont pas remplies. Venir sans maquillage sur les yeux.</p>
+          </div>
+        </section>
+        <div class="travel"></div>
+
+        <!-- LA TABLE : l'académie -->
+        <section class="stop stop--text academy" id="academie">
+          <h2><span class="line"><span>Apprendre le geste,</span></span><span class="line"><span><em>puis le transmettre.</em></span></span></h2>
+          <p class="lead reveal">Extensions de cils, browlift et teinture, transmis par Laurence. Guadeloupe, Martinique, Guyane, La Réunion, Sénégal.</p>
+      <ul class="sessions">
+        <li><span class="n">01</span><h3>Extensions de cils</h3><p>Jarry, Guadeloupe</p><em>Débutante</em><b>Date à venir</b></li>
+        <li><span class="n">02</span><h3>Browlift &amp; teinture</h3><p>Martinique</p><em>Tous niveaux</em><b class="wait">Liste d'attente</b></li>
+        <li><span class="n">03</span><h3>Cils &amp; browlift</h3><p>Guyane</p><em>Débutante</em><b>Date à venir</b></li>
+      </ul>
+          <a class="btn" href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener"><span>Demander le programme</span><b aria-hidden="true">→</b></a>
+        </section>
+        <div class="travel"></div>
+
+        <!-- LE NÉON : le studio et l'équipe -->
+        <section class="stop stop--text studio" id="studio">
+          <h2><span class="line"><span>Un fauteuil,</span></span><span class="line"><span><em>et tout votre temps.</em></span></span></h2>
+          <p class="lead reveal">Laurence, esthéticienne spécialisée dans la beauté du regard, a fondé LH Purple il y a dix ans. Chadia, formée par elle, applique les mêmes protocoles. Boissons offertes, fauteuil confortable, Z.A Maya Hall à Jarry.</p>
+          <div class="studio__sign reveal">
+            <img src="/media/laurence.jpg" alt="Laurence au travail" />
+            <div><b>Laurence</b><small>Fondatrice &amp; formatrice</small></div>
+          </div>
+        </section>
+        <div class="travel travel--out"></div>
       </div>
     </section>
 
@@ -94,26 +155,6 @@
       </div>
     </section>
 
-    <!-- LA CARTE : vrais tarifs -->
-    <section class="carte" id="carte">
-      <div class="carte__head">
-        <p class="tag reveal">La carte</p>
-        <h2><span class="line"><span>Trois savoir-faire,</span></span><span class="line"><span><em>un seul regard.</em></span></span></h2>
-        <p class="carte__note reveal">Un doute ? Le rendez-vous conseil coûte 10 €, déduits ensuite de la prestation.</p>
-      </div>
-      <div class="tabs" id="tabs" role="tablist">
-        <button type="button" role="tab" class="on" data-cat="cils" aria-selected="true">Cils <sup>08</sup></button>
-        <button type="button" role="tab" data-cat="sourcils" aria-selected="false">Sourcils <sup>04</sup></button>
-        <button type="button" role="tab" data-cat="semi" aria-selected="false">Semi-permanent <sup>05</sup></button>
-        <i class="tabs__ink" id="tabsInk"></i>
-      </div>
-      <ul class="list" id="list" aria-live="polite"></ul>
-      <div class="carte__foot">
-        <p>Remplissage : au moins 40 à 50 % des extensions encore en place. Les poses réalisées ailleurs ne sont pas remplies. Venir sans maquillage sur les yeux.</p>
-        <a class="btn btn--ink" href="https://lauhpurple.bookinbeautiful.fr/r/4FVSXV" target="_blank" rel="noopener"><span>Réserver en ligne</span><b aria-hidden="true">→</b></a>
-      </div>
-    </section>
-
     <!-- LE DÉTAIL : une nature morte des outils, légendée comme une planche -->
     <section class="detail" id="detail">
       <div class="detail__txt">
@@ -134,20 +175,6 @@
       </figure>
     </section>
 
-    <!-- LE STUDIO -->
-    <section class="studio" id="studio">
-      <div class="studio__img"><img src="/media/studio.jpg" alt="Le fauteuil du studio LH Purple, sous la ring light" /></div>
-      <div class="studio__txt">
-        <p class="tag reveal">Le studio</p>
-        <h2><span class="line"><span>Un fauteuil,</span></span><span class="line"><span><em>et tout votre temps.</em></span></span></h2>
-        <p class="reveal">Laurence, esthéticienne spécialisée dans la beauté du regard, a fondé LH Purple il y a dix ans. Chadia, formée par elle, applique les mêmes protocoles. Boissons offertes, fauteuil confortable, Z.A Maya Hall à Jarry.</p>
-        <div class="studio__sign reveal">
-          <img src="/media/laurence.jpg" alt="Laurence au travail" />
-          <div><b>Laurence</b><small>Fondatrice &amp; formatrice</small></div>
-        </div>
-      </div>
-    </section>
-
     <!-- TRIPTYQUE : un savoir-faire par image, chaque image s'ouvre comme un regard -->
     <section class="triptych" id="realisations" aria-label="Les trois savoir-faire">
       <figure class="panel">
@@ -163,22 +190,6 @@
         <figcaption><span>03</span>Le semi-permanent</figcaption>
       </figure>
       <a class="triptych__ig" href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener">Les réalisations, chaque semaine sur Instagram ↗</a>
-    </section>
-
-    <!-- ACADÉMIE -->
-    <section class="academy" id="academie">
-      <div class="academy__head">
-        <p class="tag reveal">L'académie</p>
-        <h2><span class="line"><span>Apprendre le geste,</span></span><span class="line"><span><em>puis le transmettre.</em></span></span></h2>
-        <p class="reveal">Extensions de cils, browlift et teinture, transmis par Laurence. Guadeloupe, Martinique, Guyane, La Réunion, Sénégal.</p>
-      </div>
-      <div class="academy__img"><img src="/media/academie.jpg" alt="Stagiaires s'exerçant à la pose sur tête d'entraînement" /></div>
-      <ul class="sessions">
-        <li><span class="n">01</span><h3>Extensions de cils</h3><p>Jarry, Guadeloupe</p><em>Débutante</em><b>Date à venir</b></li>
-        <li><span class="n">02</span><h3>Browlift &amp; teinture</h3><p>Martinique</p><em>Tous niveaux</em><b class="wait">Liste d'attente</b></li>
-        <li><span class="n">03</span><h3>Cils &amp; browlift</h3><p>Guyane</p><em>Débutante</em><b>Date à venir</b></li>
-      </ul>
-      <a class="btn" href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener"><span>Demander le programme</span><b aria-hidden="true">→</b></a>
     </section>
 
     <!-- AVIS -->

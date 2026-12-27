@@ -17,23 +17,26 @@ npm run build    # dist/
 
 Modèle 5 « Noir signature » : fond `#0B0A0C`, texte `#F2EEF4`, violet `#A77BE0` ;
 titres en Instrument Serif, texte en Instrument Sans, la marque en Italiana.
-Un motif propre à la marque, « la ligne du regard » : un trait fin, comme un trait d'eye-liner, qui s'ouvre comme une paupière.
-Il revient à l'ouverture, dans l'apparition des photos et dans le pied de page. Le fond glisse d'une teinte à l'autre au fil des sections.
+Le fond glisse d'une teinte à l'autre au fil des sections. L'en-tête prend la teinte de la section qu'il recouvre, avec un fil violet qui suit la lecture.
 
 ## Déroulé
 
-1. **Ouverture** : un trait violet se tire pendant le chargement, puis l'écran s'ouvre le long de ce trait sur la vidéo.
-2. **Accueil** : vidéo plein écran et titre en grand.
-3. **Manifeste** : le texte s'allume mot à mot au défilement, chiffres clés.
-4. **Le geste** : séquence d'images pilotée par le défilement (isoler, poser, recommencer).
-5. **La carte** : vrais tarifs en trois onglets (cils, sourcils, semi-permanent).
-6. **Le matériel** : nature morte (pince, plateau de cils, goupillon sur un ruban de satin), légendée comme une planche.
-7. **Le studio** : Laurence et Chadia, puis un triptyque cils / sourcils / semi-permanent dont chaque photo s'ouvre à partir d'une ligne.
-8. **L'académie** : sessions par territoire.
-9. **Avis** (vrais avis clientes) et **réservation** (lien Bookinbeautiful).
-10. **Pied de page** : le trait de l'ouverture revient de part et d'autre du logo.
+1. **Ouverture** : le nom et la progression réelle du chargement.
+2. **La visite** : un seul mouvement de caméra dans le salon, piloté par le défilement.
+   - la façade : les portes s'ouvrent seules, le titre est posé devant ;
+   - le salon en vue large : trois repères mènent aux prestations, à l'académie et au studio (trois boutons sur téléphone) ;
+   - le lit de soin : les **prestations**, vrais tarifs en trois onglets ;
+   - la table de formation : l'**académie**, sessions par territoire ;
+   - le néon : le **studio**, Laurence et Chadia.
+3. **Manifeste** : le texte s'allume mot à mot, chiffres clés.
+4. **Le geste** : séquence d'images pilotée par le défilement.
+5. **Le matériel**, puis le triptyque cils / sourcils / semi-permanent.
+6. **Avis** (vrais avis clientes) et **réservation** (lien Bookinbeautiful), pied de page.
 
-L'en-tête prend la teinte de la section qu'il recouvre, avec un fil violet qui suit la lecture. Curseur du système, sans effet.
+La caméra ne bouge qu'entre deux arrêts : rien ne bouge derrière un texte en cours de lecture.
+
+- `src/visit.js` : position du film selon le défilement, dessin, repères, plongée au clic.
+- `scripts/visit.mjs` (`npm run visit`) : fabrique `public/visit/` depuis `raw/salon/`. Les nombres d'images (`CLIP`) et les cadrages (`FOCAL`) doivent rester les mêmes dans les deux fichiers.
 
 Pile : Vite, GSAP + ScrollTrigger, Lenis.
 
@@ -44,8 +47,11 @@ Le portrait de Laurence vient d'Instagram, le logo de `logo/`.
 
 Les originaux vont dans `raw/` (ignoré par git) ; `npm run media` produit `public/media/` et `public/frames/`.
 
+Le salon de la visite est généré d'après trois photos du vrai salon. La façade, les portes et la table de formation ne figurent pas sur ces photos : elles sont imaginées.
+
 ## À valider
 
+- Façade et table de formation imaginées : à remplacer si Laurence fournit des photos.
 - Dates des sessions de l'académie (« Date à venir »).
 - Réservation : lien Bookinbeautiful de la bio Instagram.
 - Textes du manifeste et des légendes : rédaction proposée, à relire avec Laurence.
