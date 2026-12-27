@@ -9,7 +9,9 @@
 import sharp from 'sharp'
 import ffmpeg from 'ffmpeg-static'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readdirSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const OUT = 'public/visit'
 // everything by default ; `npm run visit a`, `b` or `stills` rebuilds one part (a before stills)
@@ -18,17 +20,15 @@ if (!ONLY) rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
 const smooth = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k) }
 
-// focal x of the phone crop at the start and at the end of each clip (kept in step with FOCAL in main.js)
+// focal x of the phone crop at the start and at the end of each clip (kept in step with CUT in visit.js)
 const CLIPS = [
   { id: 'a', src: 'entree', from: 0.3, n: 112, focal: [0.5, 0.548] },
-  { id: 'b', src: 'approche', from: 0.1, n: 116, focal: [0.548, 0.62] },
+  { id: 'b', src: 'approche', from: 0.1, n: 116, focal: [0.68, 0.62] },
 ]
 // the frame on which the doors stop opening (DOORS_OPEN in visit.js)
 const DOOR_FRAME = Math.round(0.36 * 111)
 for (const { id, src, from, n, focal } of CLIPS.filter((c) => !ONLY || c.id === ONLY)) {
-  const tmp = `raw/_${id}`
-  rmSync(tmp, { recursive: true, force: true })
-  mkdirSync(tmp)
+  const tmp = mkdtempSync(join(tmpdir(), `lhp-${id}-`))
   // the clips are 24 fps: every real frame is kept, none is invented
   execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-ss', String(from), '-i', `raw/salon/${src}.mp4`, '-vf', 'fps=24', '-frames:v', String(n), `${tmp}/f_%03d.png`])
   const files = readdirSync(tmp).sort()
@@ -42,7 +42,6 @@ for (const { id, src, from, n, focal } of CLIPS.filter((c) => !ONLY || c.id === 
     await sharp(`${tmp}/${f}`).extract({ left: Math.round(1920 * c - 405), top: 0, width: 810, height: 1080 }).sharpen({ sigma: 0.7, m1: 0.4, m2: 1.2 }).webp({ quality: q - 12, effort: 5, smartSubsample: true }).toFile(`${OUT}/m_${id}${num}.webp`)
   }
   for (let i = 0; i < files.length; i += 8) await Promise.all(files.slice(i, i + 8).map((f, k) => job(f, i + k)))
-  rmSync(tmp, { recursive: true, force: true })
   if (files.length !== n) throw new Error(`${id}: ${files.length} frames, ${n} expected (keep CLIP in visit.js in step)`)
   console.log(id, files.length)
 }

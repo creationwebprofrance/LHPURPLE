@@ -56,9 +56,9 @@
 
       <!-- Le salon : le décor sert de menu -->
       <div class="hud" id="hud">
-        <button type="button" class="pin" data-go="#carte" data-x=".70" data-y=".765"><i></i><span><b>Les prestations</b><small>Cils, sourcils, semi-permanent</small></span></button>
-        <button type="button" class="pin" data-go="#academie" data-x=".19" data-y=".725"><i></i><span><b>L'académie</b><small>Formations et dates</small></span></button>
-        <button type="button" class="pin" data-go="#studio" data-x=".50" data-y=".665"><i></i><span><b>Le studio</b><small>L'équipe, l'adresse</small></span></button>
+        <button type="button" class="pin" data-go="#carte" data-x=".70" data-y=".765" data-my=".665"><i></i><span><b>Les prestations</b><small>Cils, sourcils, semi-permanent</small></span></button>
+        <button type="button" class="pin" data-go="#academie" data-x=".19" data-y=".725" data-mx=".17" data-my=".45"><i></i><span><b>L'académie</b><small>Formations et dates</small></span></button>
+        <button type="button" class="pin" data-go="#studio" data-x=".50" data-y=".665" data-mx=".535" data-my=".635"><i></i><span><b>Le studio</b><small>L'équipe, l'adresse</small></span></button>
         <div class="hud__foot">
           <p class="hud__title">Vous êtes <em>au salon.</em></p>
           <nav class="hud__nav" aria-label="Zones du salon">
@@ -177,6 +177,7 @@
 
     <!-- TRIPTYQUE : un savoir-faire par image, chaque image s'ouvre comme un regard -->
     <section class="triptych" id="realisations" aria-label="Les trois savoir-faire">
+      <div class="triptych__row" tabindex="0" role="group" aria-label="Les trois savoir-faire, à faire défiler">
       <figure class="panel">
         <div class="panel__img"><img src="/media/hero_eye.jpg" alt="Gros plan d'un regard en extensions de cils" /></div>
         <figcaption><span>01</span>Les cils</figcaption>
@@ -189,6 +190,7 @@
         <div class="panel__img"><img src="/media/microblading.jpg" alt="Microblading en cours, poil à poil" /></div>
         <figcaption><span>03</span>Le semi-permanent</figcaption>
       </figure>
+      </div>
       <a class="triptych__ig" href="https://www.instagram.com/lhpurple.lashesandbrows/" target="_blank" rel="noopener">Les réalisations, chaque semaine sur Instagram ↗</a>
     </section>
 

@@ -36,8 +36,10 @@ Le fond glisse d'une teinte à l'autre au fil des sections. L'en-tête prend la 
 La caméra ne bouge qu'entre deux arrêts : rien ne bouge derrière un texte en cours de lecture.
 À chaque arrêt, l'image du film laisse place à l'original en 2720 × 1530 ; pendant les mouvements, les images gardent la définition des vidéos (1080p).
 
+Sur téléphone et tablette tenus debout, la mise en scène est différente : la vue large devient un travelling dans la pièce (table, néon, lit), puis l'image occupe le haut de l'écran et le texte vient dessous, sur son propre fond.
+
 - `src/visit.js` : position du film selon le défilement, dessin, repères, plongée au clic.
-- `scripts/visit.mjs` (`npm run visit`) : fabrique `public/visit/` depuis `raw/salon/`. Les nombres d'images (`CLIP`) et les cadrages (`FOCAL`) doivent rester les mêmes dans les deux fichiers.
+- `scripts/visit.mjs` (`npm run visit`) : fabrique `public/visit/` depuis `raw/salon/`. Les nombres d'images (`CLIP`) et les cadrages des images de téléphone (`CUT`) doivent rester les mêmes dans les deux fichiers.
 
 Pile : Vite, GSAP + ScrollTrigger, Lenis.
 
@@ -46,7 +48,7 @@ Pile : Vite, GSAP + ScrollTrigger, Lenis.
 Photos, vidéos et objets détourés générés avec Runway (illustrations provisoires, à remplacer par de vraies photos du studio).
 Le portrait de Laurence vient d'Instagram, le logo de `logo/`.
 
-Les originaux vont dans `raw/` (ignoré par git) ; `npm run media` produit `public/media/` et `public/frames/`.
+Les originaux vont dans `raw/` (ignoré par git) ; `npm run media` produit `public/media/` et `npm run geste` produit `public/frames/`.
 
 Le salon de la visite est généré d'après trois photos du vrai salon. La façade, les portes et la table de formation ne figurent pas sur ces photos : elles sont imaginées.
 

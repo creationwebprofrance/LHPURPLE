@@ -144,7 +144,7 @@ $$('.reveal').forEach((el) => {
 /* ---------- le geste : the clip, frame by frame, driven by the scroll ---------- */
 {
   const canvas = $('#gesteCanvas'), ctx = canvas.getContext('2d')
-  const N = 96, prefix = small() ? 'm' : 'd'
+  const N = 96, tall = innerWidth / innerHeight < 0.75, prefix = tall ? 'm' : 'd'
   const frames = []
   let want = 0, shown = -1
   const load = (i) => {
@@ -177,7 +177,7 @@ $$('.reveal').forEach((el) => {
     shown = want
     const cw = canvas.width, ch = canvas.height, iw = img.naturalWidth, ih = img.naturalHeight
     const s = Math.max(cw / iw, ch / ih)
-    ctx.drawImage(img, (cw - iw * s) * (small() ? 0.46 : 0.5), (ch - ih * s) / 2, iw * s, ih * s)
+    ctx.drawImage(img, (cw - iw * s) * 0.5, (ch - ih * s) / 2, iw * s, ih * s)
   }
   load(0)
   size()
