@@ -34,6 +34,7 @@ Le fond glisse d'une teinte à l'autre au fil des sections. L'en-tête prend la 
 6. **Avis** (vrais avis clientes) et **réservation** (lien Bookinbeautiful), pied de page.
 
 La caméra ne bouge qu'entre deux arrêts : rien ne bouge derrière un texte en cours de lecture.
+À chaque arrêt, l'image du film laisse place à l'original en 2720 × 1530 ; pendant les mouvements, les images gardent la définition des vidéos (1080p).
 
 - `src/visit.js` : position du film selon le défilement, dessin, repères, plongée au clic.
 - `scripts/visit.mjs` (`npm run visit`) : fabrique `public/visit/` depuis `raw/salon/`. Les nombres d'images (`CLIP`) et les cadrages (`FOCAL`) doivent rester les mêmes dans les deux fichiers.

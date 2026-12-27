@@ -5,6 +5,7 @@
 //   1 → 2  from the wide view to the treatment bed    (frames b)
 //   2 → 3  pan along the black wall, bed → table      (pano_bed)
 //   3 → 4  pan along the same wall, table → neon      (pano_neon)
+// At each stop the film gives way to the original 2.7K picture (still_*), much finer than a frame.
 // It only moves in the gaps between two stops, so nothing moves behind a text being read.
 import gsap from 'gsap'
 
@@ -30,7 +31,7 @@ export function createVisit(lenis) {
   const set = phone ? 'm' : 'd'
 
   /* ---------- pictures ---------- */
-  const shots = { a: [], b: [] }, panos = {}
+  const shots = { a: [], b: [] }, panos = {}, stills = {}
   let dirty = true
   const fetchImg = (src) => new Promise((done) => {
     const img = new Image()
@@ -55,12 +56,22 @@ export function createVisit(lenis) {
   async function load(onProgress) {
     let n = 0
     const first = spread(0, doorEnd)
-    const total = first.length
+    const half = Math.ceil(first.length / 2)
     // braces matter : a GSAP tween is thenable, returning it would make the opening wait for it
-    await Promise.all(first.map((i) => loadShot('a', i).then(() => { onProgress(++n / total) })))
+    const all = first.map((i) => loadShot('a', i).then(() => { onProgress(Math.min(1, ++n / half)) }))
+    // every other frame is enough to raise the curtain : the rest lands while it lifts
+    await Promise.all(all.slice(0, half))
   }
+  const loadStill = (n) => fetchImg(`/visit/${set}_still_${n}.webp`).then(async (im) => {
+    // decoded ahead, so that its first appearance costs nothing
+    await im?.decode().catch(() => {})
+    stills[n] = im
+    dirty = true
+  })
   async function loadRest() {
+    await loadStill('door')
     await inTurn(spread(doorEnd, CLIP.a).map((i) => () => loadShot('a', i)))
+    await loadStill('salon')
     await Promise.all(['bed', 'neon'].map((n) => fetchImg(`/visit/${set}_${n}.webp`).then((im) => { panos[n] = im })))
     await inTurn(spread(0, CLIP.b).map((i) => () => loadShot('b', i)))
   }
@@ -74,7 +85,7 @@ export function createVisit(lenis) {
   const film = { intro: 0 }
   function measure() {
     vh = stage.offsetHeight
-    const d = Math.min(devicePixelRatio, 2, 2200 / canvas.clientWidth)
+    const d = Math.min(devicePixelRatio, 2, Math.max(1, 2720 / canvas.clientWidth))
     const w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d)
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
     top = root.getBoundingClientRect().top + scrollY
@@ -113,10 +124,12 @@ export function createVisit(lenis) {
     const half = cw / 2 / w
     const c = clamp(half, 1 - half, centre - look.x / w)
     ctx.globalAlpha = alpha
+    ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(img, cw / 2 - c * w, clamp(ch - h, 0, (ch - h) / 2 + look.y), w, h)
   }
   function drawClip(id, p, zoom, alpha = 1) {
-    const img = nearest(id, Math.round(clamp(0, 1, p) * (CLIP[id] - 1)))
+    const i = Math.round(clamp(0, 1, p) * (CLIP[id] - 1)), img = nearest(id, i)
+    if (i !== lastFrame) ahead(id, i)
     if (!img) return false
     const f = id === 'a' ? [FOCAL.door, FOCAL.salon] : [FOCAL.salon, FOCAL.bed]
     // a phone crop is already centred on the subject
@@ -134,9 +147,31 @@ export function createVisit(lenis) {
     put(img, mix(left, right, p) / total, zoom, alpha)
     return true
   }
+  // frames about to be shown are decoded off the main thread, in the direction of travel
+  let lastFrame = 0
+  function ahead(id, i) {
+    const way = i >= lastFrame ? 1 : -1
+    lastFrame = i
+    for (let k = 1; k <= 5; k++) shots[id][i + k * way]?.img?.decode().catch(() => {})
+  }
+  // the original picture takes over as the camera comes to rest
+  function drawStill(name, focal, near, zoom) {
+    const img = stills[name]
+    if (img && near > 0.01) put(img, phone ? 0.5 : focal, zoom, near)
+  }
+  const rest = (f, stop, width) => smooth((1 - Math.abs(f - stop) / width) * 1.25)
   function drawFilm(f, zoom) {
-    if (f <= 1) return drawClip('a', f, zoom)
-    if (f < 1.94) return drawClip('b', f - 1, zoom)
+    if (f <= 1) {
+      const ok = drawClip('a', f, zoom)
+      drawStill('door', mix(FOCAL.door, FOCAL.salon, smooth(DOORS_OPEN)), rest(f, DOORS_OPEN, 0.03), zoom)
+      drawStill('salon', FOCAL.salon, rest(f, 1, 0.05), zoom)
+      return ok
+    }
+    if (f < 1.94) {
+      const ok = drawClip('b', f - 1, zoom)
+      drawStill('salon', FOCAL.salon, rest(f, 1, 0.04), zoom)
+      return ok
+    }
     // the clip hands over to the panorama on the same framing
     if (f <= 2) { const ok = drawClip('b', f - 1, zoom); return drawPano('bed', 1, zoom, ok ? (f - 1.94) / 0.06 : 1) || ok }
     if (f <= 3) return drawPano('bed', 3 - f, zoom) || drawClip('b', 1, zoom)
