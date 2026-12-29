@@ -23,7 +23,7 @@ export default function Footer() {
         </nav>
       </div>
       <div className="footer__legal">
-        <span>© 2026 LH Purple · Jarry, Guadeloupe</span>
+        <a href="https://creationweb.online/" target="_blank" rel="noopener">Agence Création Web</a>
         <nav aria-label="Informations légales">{legal.map(link)}</nav>
         <a href="#top">Retour en haut ↑</a>
       </div>
